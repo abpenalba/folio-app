@@ -1104,7 +1104,7 @@ ${FIG.fold}
 <tr><th scope="row">Crop zoom</th><td>Up to 4 times</td></tr>
 <tr><th scope="row">Undo</th><td>100 steps, until you close Folio</td></tr>
 <tr><th scope="row">Carousel slides</th><td>4:5, exported at 1080 × 1350 pixels</td></tr>
-<tr><th scope="row">Folio version</th><td>2.0.0</td></tr>
+<tr><th scope="row">Folio version</th><td>2.1.0</td></tr>
 <tr><th scope="row">Saving to a folder</th><td>Chrome and Edge. Other browsers save a ZIP.</td></tr>
 </tbody></table>
 <h2>Working offline</h2>

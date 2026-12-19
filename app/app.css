@@ -296,3 +296,6 @@ mark{background:#ffe08a;color:#16171a;border-radius:3px;padding:0 1px}
   #hprint section{break-before:page}#hprint section>h1{font-size:22pt}#hprint>h1{font-size:34pt;margin-top:40mm}#hprint h2{font-size:14pt;margin-top:20pt;break-after:avoid}#hprint :is(li,tr,figure,.note){break-inside:avoid}#hprint ul,#hprint ol{list-style:none;padding:0}#hprint figure{max-width:120mm}#hprint table{font-size:10pt}
   #hprint .ptoc{counter-reset:s;margin-top:12mm;display:grid;gap:5pt;font-size:12pt}.ptoc li{counter-increment:s}.ptoc li::before{content:counter(s) "  ";color:var(--mute);white-space:pre;display:inline-block;min-width:22pt}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.spot{animation:none}}
+#gate{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;background:var(--bg,#f8f8f9);color:var(--ink,#16171a);overflow:auto}
+#gate>div{max-width:30em}#gate h1{font:700 30px/1.15 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 12px}#gate p{font-size:16px;line-height:1.55;margin:0}#gate .go{margin-top:20px}
+#gate a,#gate button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:0;border-radius:9px;background:#1b4fd6;color:#fff;font:600 15px "Instrument Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}
