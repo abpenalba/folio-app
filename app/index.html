@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Folio – local photobook designer</title>
+<meta name="claude:search" content="Photobook designer for photographers that runs entirely in the browser and checks the print job before you pay for it. Free-form canvas, spreads, rotation, smart auto-fill by date and orientation, press check for DPI, bleed and margins, 54 layouts for pages and spreads, standard and custom page sizes, a preview of the bound book with pages that turn, vector PDF with crop marks, Instagram carousel with panorama split. Photos stay on your device. Similar to Canva or Blurb BookWright.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script defer src="vendor/pdf-lib.min.js"></script>
+<script defer src="vendor/fontkit.umd.min.js"></script>
+<script defer src="vendor/jszip.min.js"></script>
+<script>try{const t=localStorage.folioTheme;if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<header id="top">
+  <div>
+    <span class="logo"><svg width="24" height="21" viewBox="0 0 30 26" aria-hidden="true"><rect x="1" y="1" width="28" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 1v24" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="5" width="7" height="8" fill="var(--acc)"/><rect x="18.5" y="5" width="7" height="16" fill="currentColor"/></svg>Folio</span>
+    <button class="q" id="fileb" popovertarget="fmenu">File <i data-i="chev"></i></button>
+    <input type="text" id="name" aria-label="Book title" maxlength="80">
+    <button class="q" id="save" type="button"></button>
+  </div>
+  <div id="mid">
+    <div class="seg" role="group" aria-label="Project type"><button data-mode="pages">Pages</button><button data-mode="spreads">Spreads</button><button data-mode="carousel">Carousel</button></div>
+    <button id="size" aria-haspopup="dialog" title="Page size"><span></span><i data-i="chev"></i></button>
+  </div>
+  <div>
+    <button class="q ic" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><i data-i="undo"></i></button>
+    <button class="q ic" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><i data-i="redo"></i></button>
+    <button class="q ic" id="theme" aria-label="Switch light or dark theme" title="Light or dark"><i data-i="moon"></i></button>
+    <button class="q ic" id="helpb" aria-label="Help" title="Help (F1)"><i data-i="help"></i></button>
+    <button class="q" id="pcb" title="Open press check"></button>
+    <button id="bookb" aria-label="Preview the printed book" title="Preview the printed book (P)"><i data-i="book"></i>Preview</button>
+    <button class="pri" id="exp" aria-label="Export"><i data-i="out"></i>Export</button>
+  </div>
+</header>
+<div id="fmenu" class="menu" popover>
+  <button data-f="new"><i data-i="file"></i>New book</button>
+  <button data-f="open"><i data-i="folder"></i>Open book folder</button>
+  <button data-f="openzip"><i data-i="zip"></i>Open book ZIP</button>
+  <hr>
+  <button data-f="save"><i data-i="save"></i>Save to a folder</button>
+  <button data-f="savezip"><i data-i="out"></i>Download book as ZIP</button>
+  <hr>
+  <button data-f="help"><i data-i="help"></i>Help and user guide</button>
+  <button data-f="keys"><i data-i="type"></i>Keyboard shortcuts</button>
+</div>
+<p id="small">This is a view-only layout. Open Folio on a wider screen to edit.</p>
+
+<aside id="left" aria-label="Library">
+  <div class="tabs"><div class="seg" role="tablist" data-tabs="left"><button role="tab" data-tab="photos">Photos</button><button role="tab" data-tab="layouts">Layouts</button><button role="tab" data-tab="text">Text</button><button role="tab" data-tab="style">Style</button></div></div>
+  <div class="pane" data-pane="photos" role="tabpanel" aria-label="Photos">
+    <input id="file" type="file" accept="image/*" multiple hidden>
+    <div id="drop"><b>Drop your shoot here</b><span>JPEG, PNG or WebP. Photos stay on this device.</span><button class="pri" data-add>Choose photos</button><button type="button" class="hl" data-help="start">New here? Make your first book</button></div>
+    <div id="lib" hidden class="col">
+      <div class="row"><button data-add class="sp"><i data-i="plus"></i>Add photos</button><button id="auto" class="pri sp"><i data-i="wand"></i>Auto-fill</button></div>
+      <div class="row"><select id="dens" aria-label="Auto-fill density"><option value="1.4">Airy pages</option><option value="2.3" selected>Balanced</option><option value="3.6">Dense pages</option></select><select id="sort" aria-label="Sort photos"><option value="date">By date</option><option value="name">By name</option><option value="added">As added</option></select></div>
+      <div class="row"><small id="cnt" class="sp"></small><label class="chk"><input type="checkbox" id="unp">Unplaced only</label></div>
+      <div id="thumbs"></div>
+    </div>
+  </div>
+  <div class="pane" data-pane="layouts" role="tabpanel" aria-label="Layouts" hidden>
+    <div class="seg" role="group" aria-label="Kind of layout"><button data-lk="page">Page</button><button data-lk="spread">Spread</button><button data-lk="words">Words</button><button data-lk="mine">Mine</button></div>
+    <div class="row"><select id="ln" aria-label="Number of photos"><option value="">Any count</option><option value="1">1 photo</option><option value="2">2 photos</option><option value="3">3 photos</option><option value="4">4 photos</option><option value="5">5 photos</option><option value="6">6 or more</option></select><button id="lflip" title="Mirror layouts left to right"><i data-i="fliph"></i>Mirror</button></div>
+    <p class="mute" id="lnote"></p><button id="goS" hidden>Switch to Spreads</button>
+    <div class="tpls" id="tpls"></div>
+    <button id="lsave"><i data-i="plus"></i>Save this page as a layout</button><button type="button" class="hl" data-help="layouts">How layouts work</button></div>
+  <div class="pane" data-pane="text" role="tabpanel" aria-label="Text" hidden>
+    <div class="sec" id="types"></div>
+    <div class="sec"><h3>Your fonts</h3><p class="mute">Load a .ttf or .otf file. It is saved with the book and embedded in the PDF.</p><div id="cfonts"></div><button id="addf"><i data-i="plus"></i>Load a font</button><input type="file" id="ffile" accept=".ttf,.otf" hidden></div>
+  </div>
+  <div class="pane" data-pane="style" role="tabpanel" aria-label="Style" hidden><p class="mute">A style sets type, page color and photo treatment across the whole book. Layouts you apply afterwards use its margins.</p><div id="packs" class="col"></div></div>
+  <div id="keep" hidden><span>This book only exists in this browser. Clearing browser data deletes it.</span><div class="row"><button class="pri" data-f="save">Save to a folder</button><button class="q" id="keepx">Later</button></div><button type="button" class="hl" data-help="save">How saving works</button></div>
+</aside>
+
+<main id="stage">
+  <canvas id="cv" tabindex="0" role="img"></canvas>
+  <textarea id="ed" aria-label="Edit text on the page" hidden></textarea>
+  <div id="where"></div><div id="legend"></div>
+  <div class="bar" role="toolbar" aria-label="Canvas tools">
+    <button class="q ic" data-tool="v" aria-label="Select" title="Select (V)"><i data-i="cursor"></i></button>
+    <button class="q ic" data-tool="c" aria-label="Crop" title="Crop (C)"><i data-i="crop"></i></button>
+    <button class="q ic" id="t_txt" aria-label="Add text" title="Add text (T)"><i data-i="type"></i></button>
+    <button class="q ic" id="t_box" aria-label="Add empty photo box" title="Add photo box (B)"><i data-i="image"></i></button><hr>
+    <button class="q ic" id="gd" aria-label="Guides" title="Guides (;)"><i data-i="ruler"></i></button>
+    <button class="q ic" id="gr" aria-label="Grid" title="Grid (G)"><i data-i="grid"></i></button><hr>
+    <button class="q ic" id="zo" aria-label="Zoom out" title="Zoom out (Ctrl -)"><i data-i="minus"></i></button>
+    <button class="q" id="zpc" title="Fit page (Ctrl 0)"></button>
+    <button class="q ic" id="zi" aria-label="Zoom in" title="Zoom in (Ctrl +)"><i data-i="plus"></i></button>
+  </div>
+  <div id="toast" role="status"></div>
+</main>
+
+<aside id="right" aria-label="Inspector">
+  <div class="tabs"><div class="seg" role="tablist" data-tabs="right"><button role="tab" data-tab="design">Design</button><button role="tab" data-tab="check">Press check</button></div></div>
+  <div class="pane" data-pane="design" role="tabpanel" aria-label="Design">
+    <div id="pgp" class="col">
+      <div class="sec"><h3>Page</h3><div class="row"><input type="color" id="bg" aria-label="Page color"><span class="sp">Page color</span><button id="bgall" class="q">Use on all</button></div></div>
+      <div class="sec" id="lays"><h3>On this page</h3><ul class="lay" id="lay"></ul></div>
+      <div class="sec" id="prt"><h3>Print setup</h3>
+        <div class="g2"><label class="fld"><span>Bleed</span><input type="number" id="s_b" min="0" max="20" step="0.5"><span>mm&nbsp;</span></label><label class="fld"><span>Safe</span><input type="number" id="s_m" min="0" max="40" step="0.5"><span>mm&nbsp;</span></label></div>
+        <small>3 mm bleed and 10 mm safe margin suit most print shops. Use your shop's numbers if they differ.</small><button type="button" class="hl" data-help="print">What bleed and safe mean</button></div>
+      <div class="sec" id="spn"><h3>Binding and spine</h3>
+        <div class="g2"><select id="s_bd" aria-label="Binding"><option value="glued">Glued spine</option><option value="sewn">Sewn</option><option value="flat">Layflat</option></select><label class="fld" title="How much the fold hides, across both pages. This is an estimate: ask your printer."><span>Hidden</span><input type="number" id="s_f" min="0" max="20" step="0.5"><span>mm&nbsp;</span></label></div>
+        <div class="g2"><label class="fld"><span>Sheet</span><input type="number" id="s_p" min="0" max="3" step="0.01"><span>mm&nbsp;</span></label><label class="fld"><span>Board</span><input type="number" id="s_c" min="0" max="5" step="0.1"><span>mm&nbsp;</span></label></div>
+        <div id="spine"></div></div>
+      <div class="sec" id="pano"><h3>Panorama</h3><p class="mute">Select a photo, then split it across slides for a seamless swipe.</p></div>
+    </div>
+    <div id="props" hidden class="col">
+      <div class="sec">
+        <div class="row"><h3 class="sp" id="ptl"></h3><button class="q ic" data-ly="dup" aria-label="Duplicate" title="Duplicate (Ctrl+D)"><i data-i="copy"></i></button><button class="q ic danger" data-ly="del" aria-label="Delete" title="Delete"><i data-i="trash"></i></button></div>
+        <div id="nums" class="g2"><label class="fld"><span>X</span><input type="number" step="0.5" id="f_x"></label><label class="fld"><span>Y</span><input type="number" step="0.5" id="f_y"></label><label class="fld"><span>W</span><input type="number" step="0.5" id="f_w"></label><label class="fld"><span>H</span><input type="number" step="0.5" id="f_h"></label><label class="fld"><span>Rotate</span><input type="number" step="1" id="f_r"><span>°&nbsp;</span></label><span class="mute" style="align-self:center">Sizes in mm</span></div>
+        <div class="seg" role="group" aria-label="Align"><button data-al="l" aria-label="Align left" title="Align left"><i data-i="al"></i></button><button data-al="c" aria-label="Align center" title="Align center"><i data-i="ac"></i></button><button data-al="r" aria-label="Align right" title="Align right"><i data-i="ar"></i></button><button data-al="t" aria-label="Align top" title="Align top"><i data-i="at"></i></button><button data-al="m" aria-label="Align middle" title="Align middle"><i data-i="am"></i></button><button data-al="b" aria-label="Align bottom" title="Align bottom"><i data-i="ab"></i></button></div>
+        <div class="row" id="dist"><button data-ds="x" class="sp">Space across</button><button data-ds="y" class="sp">Space down</button></div>
+        <div class="seg" role="group" aria-label="Layer order"><button data-ly="back" title="Send to back (Ctrl+[)">Back</button><button data-ly="down" title="Send backward ([)">Down</button><button data-ly="up" title="Bring forward (])">Up</button><button data-ly="front" title="Bring to front (Ctrl+])">Front</button></div>
+      </div>
+      <div id="imgp" class="col">
+        <div class="sec"><div class="row"><h3 class="sp">Photo</h3><span class="dpi" id="dpi"></span></div><small id="pinf"></small>
+          <label class="sl">Zoom<input type="range" id="zoom" min="1" max="4" step="0.01"><output id="o_z"></output></label>
+          <label class="sl">Left, right<input type="range" id="ppx" min="0" max="1" step="0.005"><output id="o_x"></output></label>
+          <label class="sl">Up, down<input type="range" id="ppy" min="0" max="1" step="0.005"><output id="o_y"></output></label>
+          <label class="sl">Straighten<input type="range" id="stz" min="-15" max="15" step="0.1"><output id="o_s"></output></label>
+          <div class="row"><button id="fx" class="sp" aria-label="Flip left to right"><i data-i="fliph"></i>Flip</button><button id="fy" class="sp" aria-label="Flip top to bottom"><i data-i="flipv"></i>Flip</button><button id="bw" class="sp">B/W</button></div></div>
+        <div class="sec"><h3>Frame</h3><div class="seg"><button data-r="1">1:1</button><button data-r="0.8">4:5</button><button data-r="1.5">3:2</button><button data-r="1.7778">16:9</button><button data-r="o">Photo</button></div>
+          <div class="row"><button id="fillp" class="sp">Fill page</button><button id="rstc" class="sp">Reset crop</button></div></div>
+        <div class="sec" id="split"><h3>Split across slides</h3><div class="row"><select id="spn_n" aria-label="Number of slides"></select><button id="dosplit" class="pri">Split panorama</button></div></div>
+      </div>
+      <div class="sec" id="txtp"><h3>Text</h3><textarea id="txt" aria-label="Text"></textarea>
+        <select id="font" aria-label="Font"></select>
+        <div class="row"><label class="fld sp"><span>Size</span><input type="number" id="sz" min="4" max="400" step="1"><span>pt&nbsp;</span></label><button class="ic" id="bold" aria-label="Bold"><b>B</b></button><button class="ic" id="ital" aria-label="Italic"><em style="font-family:Georgia,serif">I</em></button><input type="color" id="col" aria-label="Text color"></div>
+        <div class="seg" role="group" aria-label="Text alignment"><button data-a="left">Left</button><button data-a="center">Center</button><button data-a="right">Right</button></div>
+        <div class="g2"><label class="fld"><span>Line</span><input type="number" id="lh" min="0.7" max="3" step="0.05"></label><label class="fld"><span>Spacing</span><input type="number" id="ls" min="-0.2" max="1" step="0.01"></label></div></div>
+    </div>
+  </div>
+  <div class="pane" data-pane="check" role="tabpanel" aria-label="Press check" hidden><div class="verdict" id="verdict"></div><div class="iss" id="iss"></div><button type="button" class="hl" data-help="check">What these messages mean</button></div>
+</aside>
+
+<nav id="strip" aria-label="Pages">
+  <div id="pgbar"><button class="q ic" id="addp" aria-label="Add page" title="Add page"><i data-i="plus"></i></button><button class="q ic" id="dupp" aria-label="Duplicate page" title="Duplicate page"><i data-i="copy"></i></button><button class="q ic danger" id="delp" aria-label="Delete page" title="Delete page"><i data-i="trash"></i></button><button class="q ic" id="pl" aria-label="Move page left" title="Move page left"><i data-i="left"></i></button><button class="q ic" id="pr" aria-label="Move page right" title="Move page right"><i data-i="right"></i></button></div>
+  <div id="film"></div>
+</nav>
+
+<dialog id="dexp" aria-labelledby="dexph"><form method="dialog">
+  <h2 id="dexph">Export</h2><div class="opts" id="xk"></div>
+  <div id="xo" class="col"><label class="chk"><input type="checkbox" id="x_m">Crop marks</label><label class="chk" id="x_sw"><input type="checkbox" id="x_s">Facing pages as one sheet</label><small id="x_i"></small></div>
+  <div class="verdict" id="x_v"></div>
+  <div id="x_p" hidden><progress id="x_pr" max="1" value="0" aria-label="Export progress"></progress><small id="x_pt" role="status"></small></div>
+  <div class="foot"><button type="button" class="hl" data-help="export" style="margin-right:auto;align-self:center">Help with exporting</button><button type="button" class="q" id="x_c">Close</button><button type="button" class="pri" id="x_go">Export</button></div></form></dialog>
+<dialog id="dsize" aria-labelledby="dszh"><form method="dialog">
+  <div class="row"><h2 id="dszh" class="sp">Page size</h2><button class="q ic" aria-label="Close"><i data-i="x"></i></button></div>
+  <div id="szs"></div>
+  <section class="cust"><h3>Your own size</h3><div class="row"><label class="fld"><span>Width</span><input type="number" id="cu_w" step="any"></label><button type="button" class="q ic" id="cu_s" aria-label="Swap width and height" title="Swap width and height"><i data-i="swap"></i></button><label class="fld"><span>Height</span><input type="number" id="cu_h" step="any"></label><select id="cu_u" aria-label="Unit"><option>mm</option><option>cm</option><option>in</option></select><button type="button" class="pri" id="cu_go">Use this size</button></div><small id="cu_n"></small></section></form></dialog>
+<dialog id="dbook" aria-labelledby="bk_h"><div class="bkt"><h2 id="bk_h">Book preview</h2>
+    <label>Binding<select id="bk_b"><option value="glued">Glued spine</option><option value="sewn">Sewn</option><option value="flat">Layflat</option></select></label>
+    <label>Cover<select id="bk_c"><option value="hard">Hardcover</option><option value="soft">Softcover</option></select></label>
+    <label>Paper<select id="bk_f"><option value="matte">Matte</option><option value="gloss">Gloss</option></select></label>
+    <button class="q ic" id="bk_h2" data-help="preview" aria-label="Help with the preview" title="Help (F1)"><i data-i="help"></i></button><button class="q ic" id="bk_x" aria-label="Close preview" title="Close (Esc)"><i data-i="x"></i></button></div>
+  <canvas id="bk" tabindex="0" role="img"></canvas>
+  <div class="bkc"><button class="ic" id="bk_p" aria-label="Turn back"><i data-i="left"></i></button><input type="range" id="bk_r" min="0" step="1" aria-label="Position in the book"><button class="ic" id="bk_n" aria-label="Turn the page"><i data-i="right"></i></button><span id="bk_l" role="status"></span><button id="bk_e">Edit these pages</button></div>
+  <p id="bk_t" class="mute"></p></dialog>
+<dialog id="dask" aria-labelledby="askt"><form method="dialog"><h2 id="askt"></h2><p id="askb"></p><div class="foot"><button class="q" value="no">Cancel</button><button class="pri" value="yes" id="asky"></button></div></form></dialog>
+<dialog id="dhelp" aria-label="Folio Help">
+  <div class="htop"><button type="button" class="q ic" id="hbk" aria-label="Back" title="Back" hidden><i data-i="left"></i></button><a class="logo" href="#help" aria-label="Folio Help, all topics">Folio <span>Help</span></a>
+    <div class="hs" role="search"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 12A5 5 0 107 2a5 5 0 000 10zM10.700 10.700L14 14"/></svg><input type="search" id="hq" aria-label="Search the guide" placeholder="Search the guide" autocomplete="off" spellcheck="false"><button type="button" class="q ic" id="hqx" aria-label="Clear search" hidden><i data-i="x"></i></button></div>
+    <div><button type="button" class="q" id="hpr">Print the guide</button><button type="button" class="q" id="hxp"></button><button type="button" id="hx" title="Close (Esc)"><i data-i="x"></i><span>Back to your book</span></button></div></div>
+  <nav id="hnav" aria-label="Help topics"></nav>
+  <div id="hmain"></div><div id="hlive" class="vh" role="status"></div></dialog>
+<input type="file" id="zipf" accept=".zip" hidden>
+<script src="app.js"></script>
+</body>
+</html>
