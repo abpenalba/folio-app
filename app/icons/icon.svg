@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#f8f8f9"/><g transform="translate(106 126) scale(10)"><rect x="1" y="1" width="28" height="24" rx="2" fill="#fff" stroke="#16171a" stroke-width="2"/><path d="M15 1v24" stroke="#16171a" stroke-width="2"/><rect x="4.5" y="5" width="7" height="8" fill="#1b4fd6"/><rect x="18.500" y="5" width="7" height="16" fill="#16171a"/></g></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <title>Untitled-1</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M112 0 L400 0 C461.856 0 512 50.144 512 112 L512 400 C512 461.856 461.856 512 400 512 L112 512 C50.144 512 0 461.856 0 400 L0 112 C0 50.144 50.144 0 112 0 Z" fill="#16171a"/>
+    <path d="M151 124 L199 124 C205.627 124 211 129.373 211 136 L211 376 C211 382.627 205.627 388 199 388 L151 388 C144.373 388 139 382.627 139 376 L139 136 C139 129.373 144.373 124 151 124 Z" fill="#f8f8f9"/>
+    <path d="M241 124 L337 124 L373 160 L373 184 C373 190.6 367.6 196 361 196 L241 196 C234.4 196 229 190.6 229 184 L229 136 C229 129.4 234.4 124 241 124 Z" fill="#7da2ff"/>
+    <path d="M337 124 L373 160 L349 160 C342.4 160 337 154.6 337 148 Z" fill="#c9d8ff"/>
+    <path d="M241 220 L313 220 C319.627 220 325 225.373 325 232 L325 280 C325 286.627 319.627 292 313 292 L241 292 C234.373 292 229 286.627 229 280 L229 232 C229 225.373 234.373 220 241 220 Z" fill="#7da2ff"/>
+  </g>
+</svg>
