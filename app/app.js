@@ -76,11 +76,24 @@ const TPL=[
 {k:'s8',sp:1,n:8,name:'Eight, four a page',s:[0,1].flatMap(p=>[[0,0,.5,.5,p],[.5,0,.5,.5,p],[0,.5,.5,.5,p],[.5,.5,.5,.5,p]])}];
 let MINE=[];                                  /* layouts saved by the user, shared by all books in this browser */
 const layOf=k=>TPL.find(t=>t.k===k)||MINE.find(t=>t.k===k);
+/* themes. m = page margin and g = gap between photos, both in mm. head, body and cap are the fonts for titles, text and captions.
+   ci = italic captions, ls = title letter spacing, bw = photos in black and white, grp = the group shown in the Style tab */
 const PACKS={
-gallery:{name:'Gallery',d:'White page, Playfair titles',m:10,g:2.4,bg:'#ffffff',ink:'#222222',head:'Playfair Display',body:'Instrument Sans',cap:'Playfair Display',ci:true,ls:0,bw:false},
-blank:{name:'Blank Sheet',d:'Black and white, wide margins, mono captions',m:20,g:4,bg:'#ffffff',ink:'#111111',head:'Instrument Sans',body:'Space Mono',cap:'Space Mono',ci:false,ls:-.02,bw:true},
-journal:{name:'Journal',d:'Warm paper, Garamond throughout',m:14,g:3,bg:'#f5f1e8',ink:'#33291f',head:'Cormorant Garamond',body:'EB Garamond',cap:'EB Garamond',ci:true,ls:0,bw:false},
-night:{name:'Night',d:'Black page, quiet sans type',m:12,g:2,bg:'#111214',ink:'#e9e9ea',head:'Josefin Sans',body:'DM Sans',cap:'DM Sans',ci:false,ls:.02,bw:false}};
+gallery:{grp:'Everyday',name:'Gallery',d:'White page, Playfair titles',m:10,g:2.4,bg:'#ffffff',ink:'#222222',head:'Playfair Display',body:'Instrument Sans',cap:'Playfair Display',ci:true,ls:0,bw:false},
+blank:{grp:'Everyday',name:'Blank Sheet',d:'Black and white, wide margins, mono captions',m:20,g:4,bg:'#ffffff',ink:'#111111',head:'Instrument Sans',body:'Space Mono',cap:'Space Mono',ci:false,ls:-.02,bw:true},
+journal:{grp:'Everyday',name:'Journal',d:'Warm paper, Garamond throughout',m:14,g:3,bg:'#f5f1e8',ink:'#33291f',head:'Cormorant Garamond',body:'EB Garamond',cap:'EB Garamond',ci:true,ls:0,bw:false},
+night:{grp:'Everyday',name:'Night',d:'Black page, quiet sans type',m:12,g:2,bg:'#111214',ink:'#e9e9ea',head:'Josefin Sans',body:'DM Sans',cap:'DM Sans',ci:false,ls:.02,bw:false},
+'wed-ivory':{grp:'Wedding',name:'Ivory',d:'Warm ivory page, fine Cormorant titles',m:16,g:3,bg:'#faf6ee',ink:'#4a3b2a',head:'Cormorant Garamond',body:'EB Garamond',cap:'Cormorant Garamond',ci:true,ls:.04,bw:false},
+'wed-blush':{grp:'Wedding',name:'Blush',d:'Soft blush page, Playfair and Lora',m:14,g:3,bg:'#fbeeee',ink:'#5b3a40',head:'Playfair Display',body:'Lora',cap:'Lora',ci:true,ls:.02,bw:false},
+'wed-black':{grp:'Wedding',name:'Black tie',d:'Black page, cream type, black and white photos',m:16,g:2.4,bg:'#141414',ink:'#efe6d2',head:'Cormorant Garamond',body:'Work Sans',cap:'Work Sans',ci:false,ls:.06,bw:true},
+'bday-confetti':{grp:'Birthday',name:'Confetti',d:'Cream page, bold Josefin titles',m:10,g:3,bg:'#fff7e6',ink:'#2b2a4c',head:'Josefin Sans',body:'DM Sans',cap:'DM Sans',ci:false,ls:0,bw:false},
+'bday-sunny':{grp:'Birthday',name:'Sunny',d:'Pale yellow page, friendly Work Sans',m:10,g:3,bg:'#fff8d6',ink:'#3b2f00',head:'Work Sans',body:'Work Sans',cap:'Work Sans',ci:false,ls:-.01,bw:false},
+'bday-night':{grp:'Birthday',name:'Party night',d:'Deep purple page, pink-white type',m:12,g:2.4,bg:'#1a1033',ink:'#ffe9f3',head:'Josefin Sans',body:'DM Sans',cap:'DM Sans',ci:false,ls:.03,bw:false},
+'chr-blue':{grp:'Christening',name:'Soft blue',d:'Pale blue page, gentle Garamond',m:16,g:3,bg:'#eef4fb',ink:'#33465c',head:'Cormorant Garamond',body:'EB Garamond',cap:'EB Garamond',ci:true,ls:.03,bw:false},
+'chr-pink':{grp:'Christening',name:'Soft pink',d:'Pale pink page, Cormorant and Lora',m:16,g:3,bg:'#fdf0f3',ink:'#5a3a46',head:'Cormorant Garamond',body:'Lora',cap:'Lora',ci:true,ls:.03,bw:false},
+'chr-pearl':{grp:'Christening',name:'Pearl',d:'Pearl white page, Playfair and clean sans',m:18,g:3,bg:'#f7f5f0',ink:'#3d3d3a',head:'Playfair Display',body:'Instrument Sans',cap:'Instrument Sans',ci:false,ls:.01,bw:false}};
+/* the order the groups appear in. The user's own themes come last */
+const PACK_GROUPS=['Everyday','Wedding','Birthday','Christening'];
 const TYPES={title:['Title',34,1.1],sub:['Subtitle',18,1.25],body:['Body text',10,1.5],caption:['Caption',8,1.4]};
 const DEMO=['Your text','Title','Subtitle','Body text','Caption'];
 const HP=[[0,0],[.5,0],[1,0],[1,.5],[1,1],[.5,1],[0,1],[0,.5]];
@@ -91,7 +104,8 @@ const NEWSET=()=>({bleed:3,margin:10,paper:.2,board:2,style:'gallery',marks:true
 /* what the fold hides, in mm across both pages. Estimates: printers differ, so the number can be edited */
 const BIND={glued:['Glued spine',5],sewn:['Sewn',3],flat:['Layflat',0]};
 const OLDSET=()=>({...NEWSET(),bleed:0});     /* projects saved by v1.0 keep their exact geometry */
-const np=()=>({bg:PACKS[S?.set?.style]?.bg||'#ffffff',els:[]});
+const packOf=k=>PACKS[k]||S?.set?.themes?.[k];
+const np=()=>({bg:packOf(S?.set?.style)?.bg||'#ffffff',els:[]});
 let S=null;S={id:uid(),name:'Untitled book',mode:'pages',size:'sq',set:NEWSET(),pages:[],cur:0,sel:[],tool:'v',guides:true,grid:false};
 S.pages=[np()];
 const P=new Map(),CF=new Map();               /* photos, custom fonts */
@@ -104,7 +118,7 @@ const dim=()=>S.size==='custom'?['Custom',S.set.cw,S.set.ch]:SIZES[S.size];
 const pw=()=>dim()[1],pgH=()=>dim()[2]/dim()[1],pg=()=>S.pages[S.cur],one=()=>S.sel.length===1?S.sel[0]:null;
 const isC=()=>S.mode==='carousel',isS=()=>S.mode==='spreads';
 const bleedU=()=>isC()?0:S.set.bleed/pw(),safeU=()=>(isC()?5:S.set.margin)/pw();
-const pack=()=>PACKS[S.set.style]||PACKS.gallery;
+const pack=()=>packOf(S.set.style)||PACKS.gallery;
 const mkTxt=o=>({t:'t',x:.1,y:.1,w:.8,h:.08,text:'Your text',font:pack().head,size:.05,bold:false,italic:false,color:pack().ink,align:'left',lh:1.2,ls:0,rot:0,...o});
 const mkImg=(id,x,y,w,h)=>({t:'i',id,x,y,w,h,z:1,px:.5,py:.5,rot:0,st:0,fx:false,fy:false,bw:pack().bw});
 const ptU=pt=>pt/72*25.4/pw(),ptOf=e=>Math.round(e.size*pw()/25.4*72*10)/10;
@@ -124,6 +138,31 @@ const innerL=i=>isS()&&i>0&&i%2===0,innerR=i=>isS()&&i%2===1&&i+1<S.pages.length
 const layers=i=>isS()?groupOf(i).map(j=>({p:S.pages[j],dx:j-i})):[{p:S.pages[i],dx:0}];
 function viewSheets(){const g=groupOf(S.cur);return isS()?[{x:0,n:g.length,ls:g.map((j,k)=>({p:S.pages[j],dx:k}))}]:g.map((j,k)=>({x:k,n:1,ls:layers(j)}))}
 
+/* ---------- page numbers: drawn on every page when switched on, never stored as elements ---------- */
+const PN={off:'Off',bc:'Bottom centre',bo:'Bottom outer corner',tc:'Top centre',to:'Top outer corner'};
+/* the cover never carries a number. A book with a back cover leaves that one bare too */
+function pnSkip(i){const n=S.pages.length;return i===0||(i===n-1&&n>2&&(isS()?n%2===0:true))}
+function numEl(i){const k=S.set.pn;if(!k||k==='off'||!PN[k]||isC()||i<0||pnSkip(i))return null;
+  const m=safeU(),p=pack(),size=ptU(8.5),h=size*1.6,w=.18,top=k[0]==='t',outer=k[1]==='o',left=i%2===1,x=!outer?.5-w/2:left?m:1-m-w;
+  return{t:'t',x,y:top?m:pgH()-m-h,w,h,text:String(i+1),font:p.body,size,bold:false,italic:false,color:p.ink,align:!outer?'center':left?'left':'right',lh:1.2,ls:0,rot:0,op:.7,pn:true}}
+/* the elements of a page as they print: its own, then its number */
+const withNum=p=>{const e=numEl(S.pages.indexOf(p));return e?[...p.els,e]:p.els};
+/* ---------- box style: fill, rounded corners, border and blend, shared by colour boxes and photos ---------- */
+const BLEND={normal:['Normal','source-over',null],multiply:['Multiply','multiply','Multiply'],screen:['Screen','screen','Screen'],overlay:['Overlay','overlay','Overlay'],darken:['Darken','darken','Darken'],lighten:['Lighten','lighten','Lighten'],soft:['Soft light','soft-light','SoftLight']};
+/* the outline of a box, centred on the origin. A negative gap is not needed: inset pulls the outline inwards (used for borders) */
+function boxPath(x,e,W,inset=0){const w=Math.max(0,e.w*W-2*inset),h=Math.max(0,e.h*W-2*inset);x.beginPath();
+  if(e.sh==='ellipse'){x.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);return}
+  const r=Math.min(Math.max(0,Math.min(e.w,e.h)*W/2*(e.rad||0)-inset),w/2,h/2),a=-w/2,b=-h/2;
+  if(r<=0){x.rect(a,b,w,h);return}
+  x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+const bdPx=(e,W)=>e.bd>0?e.bd/pw()*W:0;
+function addShape(){const w=.7,h=Math.min(.3,pgH()*.4),e=mkTxt({sh:'rect',text:'',x:(1-w)/2,y:(pgH()-h)/2,w,h,fc:pack().ink,fa:.12,rad:.15});pg().els.push(e);S.sel=[e];tool('v');touch();sync();commit()}
+/* PDF outline of the same box, in page points, centred on the origin */
+function pdfBox(L,e,U,inset=0){const w=Math.max(0,e.w*U-2*inset),h=Math.max(0,e.h*U-2*inset),a=-w/2,b=-h/2,k=.5523,f=v=>+v.toFixed(4);
+  if(e.sh==='ellipse'){const rx=w/2,ry=h/2;return[L.moveTo(f(rx),0),L.appendBezierCurve(f(rx),f(ry*k),f(rx*k),f(ry),0,f(ry)),L.appendBezierCurve(f(-rx*k),f(ry),f(-rx),f(ry*k),f(-rx),0),L.appendBezierCurve(f(-rx),f(-ry*k),f(-rx*k),f(-ry),0,f(-ry)),L.appendBezierCurve(f(rx*k),f(-ry),f(rx),f(-ry*k),f(rx),0),L.closePath()]}
+  const r=Math.min(Math.max(0,Math.min(e.w,e.h)*U/2*(e.rad||0)-inset),w/2,h/2);
+  if(r<=0)return[L.rectangle(f(a),f(b),f(w),f(h))];const c=r*(1-k);
+  return[L.moveTo(f(a+r),f(b)),L.lineTo(f(a+w-r),f(b)),L.appendBezierCurve(f(a+w-c),f(b),f(a+w),f(b+c),f(a+w),f(b+r)),L.lineTo(f(a+w),f(b+h-r)),L.appendBezierCurve(f(a+w),f(b+h-c),f(a+w-c),f(b+h),f(a+w-r),f(b+h)),L.lineTo(f(a+r),f(b+h)),L.appendBezierCurve(f(a+c),f(b+h),f(a),f(b+h-c),f(a),f(b+h-r)),L.lineTo(f(a),f(b+r)),L.appendBezierCurve(f(a),f(b+c),f(a+c),f(b),f(a+r),f(b)),L.closePath()]}
 /* ---------- storage on this device ---------- */
 const DB=new Promise((r,j)=>{try{const q=indexedDB.open('folio',1);q.onupgradeneeded=()=>{q.result.createObjectStore('photos',{keyPath:'id'});q.result.createObjectStore('meta')};q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}catch(e){j(e)}});
 DB.catch(()=>0);
@@ -230,24 +269,28 @@ async function needFonts(){const u=new Set(S.pages.flatMap(p=>p.els.filter(e=>e.
 function setF(x,e,W){x.font=`${e.italic?'italic ':''}${e.bold?700:400} ${e.size*W}px ${fam(e.font)},serif`;if('letterSpacing'in x)x.letterSpacing=e.ls*e.size*W+'px';x.textBaseline='top'}
 function wrap(x,e,W){const mw=e.w*W+.01,out=[];for(const para of e.text.split('\n')){let line='';for(const wd of para.split(' ')){const t=line?line+' '+wd:wd;if(line&&x.measureText(t).width>mw){out.push(line);line=wd}else line=t}out.push(line)}return out}
 const linesOf=e=>{setF(MC,e,1000);return wrap(MC,e,1000)};
-function fitH(e){e.h=linesOf(e).length*e.size*e.lh}
+function fitH(e){if(e.sh)return;e.h=linesOf(e).length*e.size*e.lh}
 /* distance from the top of a line to its baseline, in units of page width */
 function baseOf(e){setF(MC,e,1000);const a=MC.measureText('H').actualBoundingBoxAscent;MC.textBaseline='alphabetic';return(MC.measureText('H').actualBoundingBoxAscent-a)/1000}
 /* box around the words themselves, not the text frame */
 function inkBox(e){const l=linesOf(e),w=Math.max(0,...l.map(t=>MC.measureText(t).width/1000));return{x:e.align==='left'?e.x:e.align==='center'?e.x+(e.w-w)/2:e.x+e.w-w,y:e.y,w,h:e.h}}
 
 /* ---------- drawing: one painter feeds screen, thumbnails, Quick PDF and carousel ---------- */
-function paintEl(x,e,W,o){if(e===o.hide)return;const w=e.w*W,h=e.h*W;x.save();x.translate((e.x+e.w/2)*W,(e.y+e.h/2)*W);if(e.rot)x.rotate(e.rot*RAD);
-  if(e.t==='i'){x.beginPath();x.rect(-w/2,-h/2,w,h);x.clip();const g=imgGeom(e),b=e.id&&P.has(e.id)?o.bmp(e,g.w*W*(o.k||1)):null;
+function paintEl(x,e,W,o){if(e===o.hide||e.hid)return;const w=e.w*W,h=e.h*W;x.save();if(e.op<1)x.globalAlpha=e.op;x.translate((e.x+e.w/2)*W,(e.y+e.h/2)*W);if(e.rot)x.rotate(e.rot*RAD);if(e.bm&&BLEND[e.bm])x.globalCompositeOperation=BLEND[e.bm][1];
+  if(e.t==='i'){boxPath(x,e,W);x.clip();const g=imgGeom(e),b=e.id&&P.has(e.id)?o.bmp(e,g.w*W*(o.k||1)):null;
     if(b){x.scale(e.fx?-1:1,e.fy?-1:1);if(e.st)x.rotate(e.st*RAD);x.imageSmoothingQuality='high';x.drawImage(b,g.x*W,g.y*W,g.w*W,g.h*W)}
+    else if(o.ui&&e.ph&&!e.id){const a=x.globalAlpha,ink=pack().ink;x.globalAlpha=a*.1;x.fillStyle=ink;x.fillRect(-w/2,-h/2,w,h);x.globalAlpha=a*.35;x.strokeStyle=ink;x.lineWidth=1;x.setLineDash([6,5]);x.strokeRect(-w/2+.5,-h/2+.5,w-1,h-1);x.setLineDash([]);
+      x.globalAlpha=a*.6;x.fillStyle=ink;const fs=Math.max(9,Math.min(15,Math.min(w,h)*.09));x.font=fs+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';let s=e.ph;while(s.length>3&&x.measureText(s).width>w-10)s=s.slice(0,-2);if(s!==e.ph)s=s.trimEnd()+'…';x.fillText(s,0,0);x.globalAlpha=a*.4;x.font=Math.max(8,fs*.8)+'px system-ui,sans-serif';x.fillText('photo box',0,fs*1.3)}
     else if(o.ui){x.fillStyle='rgba(128,134,148,.24)';x.fillRect(-w/2,-h/2,w,h);if(!e.id||!P.has(e.id)){x.strokeStyle='rgba(128,134,148,.55)';x.lineWidth=1;x.beginPath();x.moveTo(-w/2,-h/2);x.lineTo(w/2,h/2);x.moveTo(w/2,-h/2);x.lineTo(-w/2,h/2);x.stroke()}}}
-  else{setF(x,e,W);x.fillStyle=e.color;x.textAlign=e.align;const lh=e.size*e.lh*W,ax=e.align==='left'?-w/2:e.align==='center'?0:w/2;wrap(x,e,W).forEach((l,i)=>x.fillText(l,ax,-h/2+i*lh))}
+  else{if(e.fc){x.save();x.globalAlpha*=e.fa??1;x.fillStyle=e.fc;boxPath(x,e,W);x.fill();x.restore()}
+    if(e.text){setF(x,e,W);x.fillStyle=e.color;x.textAlign=e.align;const lh=e.size*e.lh*W,ax=e.align==='left'?-w/2:e.align==='center'?0:w/2;wrap(x,e,W).forEach((l,i)=>x.fillText(l,ax,-h/2+i*lh))}}
+  if(e.bd>0){const lw=bdPx(e,W);x.strokeStyle=e.bc||'#000000';x.lineWidth=lw;boxPath(x,e,W,lw/2);x.stroke()}
   x.restore()}
 function bgRect(ls,l,b,h){const a=Math.min(...ls.map(q=>q.dx)),z=Math.max(...ls.map(q=>q.dx)),x0=l.dx-(l.dx===a?b:0),x1=l.dx+1+(l.dx===z?b:0);return[x0,-b,x1-x0,h+2*b]}
 /* a sheet is n pages wide, clipped to its bleed edge */
 function paintSheet(x,ls,n,W,b,o){const h=pgH();x.save();x.beginPath();x.rect(-b*W,-b*W,(n+2*b)*W,(h+2*b)*W);x.clip();
   for(const l of ls){x.fillStyle=l.p.bg;x.fillRect(...bgRect(ls,l,b,h).map(v=>v*W))}
-  for(const l of ls){x.save();x.translate(l.dx*W,0);for(const e of l.p.els)paintEl(x,e,W,o);x.restore()}
+  for(const l of ls){x.save();x.translate(l.dx*W,0);for(const e of withNum(l.p))paintEl(x,e,W,o);x.restore()}
   x.restore()}
 /* decode every photo on a sheet at the size it needs, up to full resolution */
 async function sheetBmps(ls,W){const m=new Map();for(const l of ls)for(const e of l.p.els)if(e.t==='i'&&P.get(e.id)?.w){const p=P.get(e.id),need=imgGeom(e).w*W;let b=await decode(p,Math.ceil(need*Math.max(1,p.h/p.w)));if(e.bw)b=grey(b);m.set(e,b)}return m}
@@ -274,7 +317,7 @@ function textRect(t,q,f){let[,x,y,w,side=0]=q;if(f)[x,side]=mirror(x,w,side,t.sp
 const owner=(t,x)=>t.sp&&x>1-1e-3?1:0;
 const styleTxt=k=>{const p=pack(),[text,pt,lh]=TYPES[k],cap=k==='caption';return{role:k,text,size:ptU(isC()?pt*.8:pt),lh,font:k==='title'||k==='sub'?p.head:cap?p.cap:p.body,italic:cap&&p.ci,color:p.ink,ls:k==='title'?p.ls:0}};
 /* boxes for a layout, one list per page. have = text boxes to reuse, matched by role */
-function layEls(t,i,ids,have=[],f=false){const out=[[],[]],pool=[...have];
+function layEls(t,i,ids,have=[],f=false){const out=[[],[]],pool=have.filter(e=>!e.mid);
   slots(t,i,f).forEach(([x,y,w,h],k)=>{const o=owner(t,x);out[o].push(Object.assign(mkImg(ids[k]||null,x-o,y,w,h),t.r?.[k]?{rot:f?-t.r[k]:t.r[k]}:{}))});
   for(const q of texts(t)){const[x,y,w]=textRect(t,q,f),o=owner(t,x),j=pool.findIndex(e=>e.role===q[0]),e=j<0?mkTxt({...styleTxt(q[0]),align:q[5]||'left'}):pool.splice(j,1)[0];
     Object.assign(e,{x:x-o,y,w,rot:0});fitH(e);out[o].push(e)}
@@ -332,7 +375,7 @@ function applyTpl(t,f=false){endEdit();
     if(groupOf(S.cur).length<2)S.pages.push(np())}
   const g=layTarget(t),i=S.pages.indexOf(g[0]),was=g.some(p=>p.lay),im=g.flatMap(p=>p.els.filter(e=>e.t==='i')),ids=im.map(e=>e.id).filter(Boolean),tx=g.map(p=>p.els.filter(e=>e.t==='t')),all_=tx.flat();
   const els=layEls(t,i,ids,all_,f);
-  els.flat().filter(e=>e.t==='i'&&e.id).forEach(e=>{const o=im.find(q=>q.id===e.id);if(o)Object.assign(e,{bw:o.bw,fx:o.fx,fy:o.fy,st:o.st})});
+  els.flat().filter(e=>e.t==='i'&&e.id).forEach(e=>{const o=im.find(q=>q.id===e.id);if(o)Object.assign(e,{bw:o.bw,fx:o.fx,fy:o.fy,st:o.st,op:o.op??1,hid:!!o.hid,lk:!!o.lk,nm:o.nm||''})});
   const placed=new Set(els.flat());
   g.forEach((p,k)=>{delete p.pano;delete p.lay;p.els=[...els[k],...tx[k].filter(e=>!placed.has(e)&&!((was||e.role==='caption')&&DEMO.includes(e.text)))]});
   g[0].lay=f?{k:t.k,f:true}:{k:t.k};S.cur=g.includes(pg())?S.cur:i;S.sel=[];all();commit();
@@ -344,7 +387,7 @@ async function saveLayout(){endEdit();const h=pgH(),g=groupOf(S.cur),two=isS()&&
   const t={k:'my_'+uid(),n:s.length,name:`${s.length?pl(s.length,'photo'):'Text'}, no. ${MINE.length+1}`,b:1,x:1,s,r:im.map(o=>o.e.rot||0),t:tx.map(({e,x})=>[e.role||'body',r(x/W),r(e.y/h),r(e.w/W),two?2:0,e.align]),...(two?{sp:1}:{})};
   MINE.push(t);await idb('meta','readwrite',q=>q.put(MINE,'layouts'));LT.kind='mine';tplList();toast(two?'Both pages saved as one layout':'Layout saved for all your books')}
 async function dropLayout(k){MINE=MINE.filter(t=>t.k!==k);await idb('meta','readwrite',q=>q.put(MINE,'layouts'));tplList()}
-function applyPack(k){S.set.style=k;const p=PACKS[k];for(const g of S.pages){g.bg=p.bg;for(const e of g.els)if(e.t==='i')e.bw=p.bw;else{const r=e.role;e.font=r==='caption'?p.cap:r==='body'?p.body:p.head;e.color=p.ink;if(r==='caption')e.italic=p.ci;if(r==='title')e.ls=p.ls;fitH(e)}}
+function applyPack(k){const p=packOf(k);if(!p)return;S.set.style=k;for(const g of S.pages){g.bg=p.bg;for(const e of g.els)if(e.t==='i')e.bw=p.bw;else{const r=e.role;e.font=r==='caption'?p.cap:r==='body'?p.body:p.head;e.color=p.ink;if(r==='caption')e.italic=p.ci;if(r==='title')e.ls=p.ls;fitH(e)}}
   all();commit();Promise.all([p.head,p.body,p.cap].map(fl)).then(()=>{refit();all()})}
 function refit(){for(const p of S.pages)for(const e of p.els)if(e.t==='t')fitH(e)}
 
@@ -359,11 +402,13 @@ function reseat(fn){const tr=tracked(),key=()=>preflight().filter(q=>q.fix&&q.e)
 /* ---------- press check ---------- */
 function preflight(){const out=[],b=bleedU(),m=safeU(),h=pgH(),mm=pw(),tol=.5/mm,C=isC(),N=C?'Slide':'Page';let edge=0;const al=(i,e,sev,t,d,fix)=>out.push({i,e,sev,t,d,fix});
   const hid=C?0:S.set.fold/2/mm;
-  S.pages.forEach((p,i)=>{if(!p.els.length)al(i,null,'info','Nothing on this '+N.toLowerCase(),'Fine if you want it blank.');
+  S.pages.forEach((p,i)=>{/* a photo that runs across the fold belongs to one page but also covers its neighbour */
+    const spill=isS()&&(innerL(i)?S.pages[i-1].els.some(e=>!e.hid&&aabb(e).x1>1+EPS):innerR(i)?S.pages[i+1].els.some(e=>!e.hid&&aabb(e).x0<-EPS):false);if(!p.els.length&&!spill)al(i,null,'info','Nothing on this '+N.toLowerCase(),'Fine if you want it blank.');
     const iL=innerL(i),iR=innerR(i),lo=iL?-1:0,hi=iR?2:1;
-    for(const e of p.els){const a=aabb(e);
+    for(const e of p.els){if(e.hid)continue;const a=aabb(e);
       if(a.x1<lo||a.x0>hi||a.y1<0||a.y0>h){al(i,e,'err',(e.t==='i'?'Photo':'Text')+' is off the page','It will not print.');continue}
       if(e.t==='i'){const ph=P.get(e.id);
+        if(!e.id&&e.ph){al(i,e,'warn','Photo box not filled yet',`${e.ph} is still a placeholder and would print as a gap. Add a photo or delete the box.`);continue}
         if(!e.id||!ph){al(i,e,'err',e.id?'Photo file is missing':'Empty photo box','It will print as a gap. Add a photo or delete the box.');continue}
         if(ph.w){if(C){const r=ph.w/(imgGeom(e).w*1080);if(r<.98)al(i,e,r<.6?'err':'warn','Photo is enlarged',`Only ${Math.round(r*100)}% of the pixels this slide needs.`)}
           else{const d=Math.round(dpiOf(e));if(d<200)al(i,e,d<150?'err':'warn',`${d} DPI`,d<150?'Will look soft in print. Make it smaller or zoom out.':'Slightly low. 200 or more is safe.')}}
@@ -389,11 +434,11 @@ function preflight(){const out=[],b=bleedU(),m=safeU(),h=pgH(),mm=pw(),tol=.5/mm
   if(!C&&S.pages.length%2&&S.pages.length>1)out.unshift({i:-1,sev:'info',t:'Odd number of pages',d:'Bound books usually need an even count.'});
   return out}
 /* ---------- icons ---------- */
-const ICO={full:'M9.500 2.500h4v4M13.500 2.500L9 7M6.500 13.500h-4v-4M2.500 13.500L7 9',dock:'M2 3h12v10H2zM10 3v10',book:'M8 4C6.500 2.800 4.200 2.600 1.800 2.800v9.700c2.400-.2 4.700 0 6.200 1.200 1.500-1.200 3.800-1.400 6.200-1.200V2.800C11.800 2.600 9.500 2.800 8 4zM8 4v9.700',swap:'M3 5.500h9.500M10 3l2.500 2.500L10 8M13 10.500H3.500M6 8l-2.500 2.500L6 13',chev:'M4 6l4 4 4-4',undo:'M5.5 3L2.5 6l3 3M2.5 6H10a3.5 3.5 0 010 7H6',redo:'M10.5 3l3 3-3 3M13.5 6H6a3.5 3.5 0 000 7h4',moon:'M13 9.6A5.5 5.5 0 016.4 3a5.5 5.5 0 106.6 6.6z',help:'M8 14.2A6.2 6.2 0 108 1.8a6.2 6.2 0 000 12.4zM6.2 6.2a1.9 1.9 0 113 1.6c-.7.4-1.2.8-1.2 1.6M8 11.6v.1',out:'M8 10V2.5M5 5.2l3-2.7 3 2.7M2.8 9.5v3.2c0 .5.3.8.8.8h8.8c.5 0 .8-.3.8-.8V9.5',file:'M4 1.8h5L12.5 5v9.2H4zM9 1.8V5h3.5',folder:'M1.8 12.5V3.8h4l1.4 1.7h7v7z',zip:'M2.5 2.5h11v11h-11zM8 2.5v1.6M8 6v1.4M8 9.2h0M7 9.4h2v2H7z',save:'M2.5 2.5h8.6l2.4 2.4v8.6h-11zM5 2.5v3.2h5V2.5M5 13.5V9h6v4.5',plus:'M8 3v10M3 8h10',minus:'M3 8h10',wand:'M2.5 13.5l7-7M11 2v2.6M9.7 3.3h2.6M13 7v2M12 8h2M6 2.5v1.6M5.2 3.3h1.6',cursor:'M3.5 2.5l9 4.6-3.9 1.3-1.5 4z',crop:'M4.5 1.5v10h10M1.5 4.5h10v10',type:'M3 4.5V3h10v1.5M8 3v10M6.2 13h3.6',image:'M2 3h12v10H2zM2 11l3.5-3.5L8.5 10.500l2-2L14 11.500M10.500 6h.1',ruler:'M2 5h12v6H2zM5 5v2.500M8 5v3.500M11 5v2.500',grid:'M2.500 2.500h11v11h-11zM6.200 2.500v11M9.800 2.500v11M2.500 6.200h11M2.500 9.800h11',copy:'M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3',trash:'M2.500 4.200h11M6 4.200V2.500h4v1.700M4 4.200l.6 9.300h6.800l.6-9.300M6.700 7v3.800M9.300 7v3.800',left:'M9.500 3.500L5 8l4.500 4.500',right:'M6.500 3.500L11 8l-4.500 4.500',x:'M4 4l8 8M12 4l-8 8',check:'M3 8.500l3.200 3L13 4.500',fliph:'M8 2v12M6 4.500v7H2zM10 4.500v7h4z',flipv:'M2 8h12M4.500 6h7V2zM4.500 10h7v4z',al:'M2.500 2v12M5 4.500h8v2.500H5zM5 9.500h5V12H5z',ac:'M8 2v12M3.500 4.500h9v2.500h-9zM5.500 9.500h5V12h-5z',ar:'M13.500 2v12M3 4.500h8v2.500H3zM6 9.500h5V12H6z',at:'M2 2.500h12M4.500 5v8H7V5zM9.500 5v5H12V5z',am:'M2 8h12M4.500 3.500v9H7v-9zM9.500 5.500v5H12v-5z',ab:'M2 13.500h12M4.500 3v8H7V3zM9.500 6v5H12V6z'};
+const ICO={full:'M9.500 2.500h4v4M13.500 2.500L9 7M6.500 13.500h-4v-4M2.500 13.500L7 9',dock:'M2 3h12v10H2zM10 3v10',book:'M8 4C6.500 2.800 4.200 2.600 1.800 2.800v9.700c2.400-.2 4.700 0 6.200 1.200 1.500-1.200 3.800-1.400 6.200-1.200V2.800C11.800 2.600 9.500 2.800 8 4zM8 4v9.700',swap:'M3 5.500h9.500M10 3l2.500 2.500L10 8M13 10.500H3.500M6 8l-2.500 2.500L6 13',chev:'M4 6l4 4 4-4',undo:'M5.5 3L2.5 6l3 3M2.5 6H10a3.5 3.5 0 010 7H6',redo:'M10.5 3l3 3-3 3M13.5 6H6a3.5 3.5 0 000 7h4',moon:'M13 9.6A5.5 5.5 0 016.4 3a5.5 5.5 0 106.6 6.6z',help:'M8 14.2A6.2 6.2 0 108 1.8a6.2 6.2 0 000 12.4zM6.2 6.2a1.9 1.9 0 113 1.6c-.7.4-1.2.8-1.2 1.6M8 11.6v.1',out:'M8 10V2.5M5 5.2l3-2.7 3 2.7M2.8 9.5v3.2c0 .5.3.8.8.8h8.8c.5 0 .8-.3.8-.8V9.5',file:'M4 1.8h5L12.5 5v9.2H4zM9 1.8V5h3.5',folder:'M1.8 12.5V3.8h4l1.4 1.7h7v7z',zip:'M2.5 2.5h11v11h-11zM8 2.5v1.6M8 6v1.4M8 9.2h0M7 9.4h2v2H7z',save:'M2.5 2.5h8.6l2.4 2.4v8.6h-11zM5 2.5v3.2h5V2.5M5 13.5V9h6v4.5',plus:'M8 3v10M3 8h10',minus:'M3 8h10',wand:'M2.5 13.5l7-7M11 2v2.6M9.7 3.3h2.6M13 7v2M12 8h2M6 2.5v1.6M5.2 3.3h1.6',cursor:'M3.5 2.5l9 4.6-3.9 1.3-1.5 4z',crop:'M4.5 1.5v10h10M1.5 4.5h10v10',type:'M3 4.5V3h10v1.5M8 3v10M6.2 13h3.6',image:'M2 3h12v10H2zM2 11l3.5-3.5L8.5 10.500l2-2L14 11.500M10.500 6h.1',ruler:'M2 5h12v6H2zM5 5v2.500M8 5v3.500M11 5v2.500',grid:'M2.500 2.500h11v11h-11zM6.200 2.500v11M9.800 2.500v11M2.500 6.200h11M2.500 9.800h11',copy:'M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3',shape:'M3 3.500h7.500v7.500H3zM8 6.500h5v6.500H8z',replace:'M2.500 5.500h10M10 3l2.500 2.500L10 8M13.500 10.500h-10M6 8l-2.500 2.500L6 13',eye:'M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM8 9.800a1.800 1.800 0 100-3.600 1.800 1.800 0 000 3.600z',eyeoff:'M2 2l12 12M6.200 4A6.600 6.600 0 018 3.500C12 3.500 14.500 8 14.500 8a11 11 0 01-2.200 2.600M9.800 11.800A6.600 6.600 0 018 12.500C4 12.500 1.500 8 1.500 8a11 11 0 012.300-2.700M6.600 6.600a1.800 1.800 0 002.800 2.800',lock:'M4 7.200h8v6.300H4zM5.500 7.200V5a2.500 2.500 0 015 0v2.200',unlock:'M4 7.200h8v6.300H4zM5.500 7.200V5a2.500 2.500 0 014.800-1',trash:'M2.500 4.200h11M6 4.200V2.500h4v1.700M4 4.200l.6 9.300h6.800l.6-9.300M6.700 7v3.800M9.300 7v3.800',left:'M9.500 3.500L5 8l4.500 4.500',right:'M6.500 3.500L11 8l-4.500 4.500',x:'M4 4l8 8M12 4l-8 8',check:'M3 8.500l3.200 3L13 4.500',fliph:'M8 2v12M6 4.500v7H2zM10 4.500v7h4z',flipv:'M2 8h12M4.500 6h7V2zM4.500 10h7v4z',al:'M2.500 2v12M5 4.500h8v2.500H5zM5 9.500h5V12H5z',ac:'M8 2v12M3.500 4.500h9v2.500h-9zM5.500 9.500h5V12h-5z',ar:'M13.500 2v12M3 4.500h8v2.500H3zM6 9.500h5V12H6z',at:'M2 2.500h12M4.500 5v8H7V5zM9.500 5v5H12V5z',am:'M2 8h12M4.500 3.500v9H7v-9zM9.500 5.500v5H12v-5z',ab:'M2 13.500h12M4.500 3v8H7V3zM9.500 6v5H12V6z'};
 const svg=n=>`<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
 const icons=r=>r.querySelectorAll('[data-i]').forEach(i=>i.outerHTML=svg(i.dataset.i));
 const mk=(tag,p={},...c)=>{const e=document.createElement(tag);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c.filter(x=>x!=null));return e};
-let tt=0;function toast(t,ms){const e=$('#toast');e.textContent=t||'';e.classList.toggle('show',!!t);clearTimeout(tt);if(t)tt=setTimeout(()=>e.classList.remove('show'),ms||3200)}
+let tt=0;function toast(t,ms,undo){const e=$('#toast');e.textContent=t||'';if(t&&undo)e.append(mk('button',{type:'button',textContent:'Undo',onclick:()=>{toast('');undo()}}));e.classList.toggle('show',!!t);clearTimeout(tt);if(t)tt=setTimeout(()=>e.classList.remove('show'),ms||3200)}
 const ask=(t,b,ok)=>new Promise(r=>{const d=$('#dask');$('#askt').textContent=t;$('#askb').textContent=b;$('#asky').textContent=ok;d.returnValue='no';d.onclose=()=>r(d.returnValue==='yes');d.showModal()});
 const narrow=matchMedia('(max-width:820px)');
 const press=(b,v)=>b.setAttribute('aria-pressed',!!v);
@@ -468,13 +513,25 @@ function tray(){const u=used(),all=[...P.values()].filter(p=>!p.gone),s=$('#sort
   all.sort(s==='name'?(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}):s==='date'?(a,b)=>(a.date||0)-(b.date||0)||a.t-b.t:(a,b)=>a.t-b.t);
   $('#drop').hidden=all.length>0;$('#lib').hidden=!all.length;$('#cnt').textContent=n?`${n} of ${all.length} not placed`:`All ${all.length} placed`;$('#auto').disabled=!n;
   $('#thumbs').replaceChildren(...all.filter(p=>!only||!u.has(p.id)).map(p=>{let d=TB.get(p.id);
-    if(!d||d.firstChild.firstChild.src!==p.url){const b=mk('button',{className:'pk',draggable:true,title:p.name},mk('img',{src:p.url,alt:p.name,loading:'lazy',draggable:false}));b.onclick=()=>addPh(p.id);b.ondragstart=e=>{e.dataTransfer.setData('folio/photo',p.id);e.dataTransfer.effectAllowed='copy'};
-      const r=mk('button',{className:'rm',title:'Remove from library'});r.setAttribute('aria-label','Remove '+p.name);r.innerHTML=svg('x');r.onclick=()=>{P.get(p.id).gone=true;idb('photos','readwrite',s=>s.delete(p.id));tray();toast('Photo removed from the library')};
+    if(!d||d.firstChild.firstChild.src!==p.url){const b=mk('button',{className:'pk',draggable:true,title:p.name},mk('img',{src:p.url,alt:p.name,loading:'lazy',draggable:false}));b.onclick=()=>REP?doReplace(p.id):addPh(p.id);b.ondragstart=e=>{e.dataTransfer.setData('folio/photo',p.id);e.dataTransfer.effectAllowed='copy'};
+      const r=mk('button',{className:'rm',title:'Remove from library'});r.setAttribute('aria-label','Remove '+p.name);r.innerHTML=svg('x');r.onclick=()=>removePhoto(p);
       const t=mk('span',{className:'tick'});t.innerHTML=svg('check');d=mk('div',{className:'th'},b,r,t);TB.set(p.id,d)}
     d.classList.toggle('used',u.has(p.id));return d}));
-  saveStat()}
+  fillState();saveStat()}
+/* the photo leaves the library. Boxes that held it stay on their pages, empty, so the layout is kept */
+async function removePhoto(p){const on=S.pages.flatMap(pg_=>pg_.els.filter(e=>e.id===p.id)),n=on.length;endEdit();
+  if(n&&!await ask('Remove this photo from the library?',`It is used ${n} time${n>1?'s':''} in this book. ${n>1?'Those photo boxes':'That photo box'} will stay on the page, empty. Ctrl+Z brings it back.`,'Remove photo'))return;
+  for(const pg_ of S.pages)for(const e of pg_.els)if(e.id===p.id){e.id=null;e.z=1;e.px=e.py=.5;mark(pg_)}
+  p.gone=true;idb('photos','readwrite',s=>s.delete(p.id));S.sel=S.sel.filter(e=>e.id!==null||e.t!=='i'||!on.includes(e));
+  if(n){all();commit()}tray();sync();const at=H.i;
+  toast(n?`Photo removed. ${n} empty box${n>1?'es':''} left on the pages.`:'Photo removed from the library',6000,()=>{if(n){if(H.i===at)travel(-1);else toast('Use Ctrl+Z to bring it back.')}else revive(p.id)})}
 const newImg=(id,x,y,w,h)=>{const e=mkImg(id,x,y,w,h);pg().els.push(e);S.sel=[e];return e};
-function addPh(id,at){if(narrow.matches)return;const s=one();let hit=at?hitTest(at):s?.t==='i'?s:null;if(!at&&!hit)hit=pg().els.find(e=>e.t==='i'&&!e.id);
+/* Replace photo: the next photo picked in the library goes into the selected box. The box, zoom and tilt stay */
+let REP=null;
+const endReplace=()=>{if(!REP)return;REP=null;$('#left').classList.remove('rep');$('#repph')?.classList.remove('on')};
+function startReplace(){const e=one();if(e?.t!=='i')return;REP=e;$('#left').classList.add('rep');$('#repph').classList.add('on');$('[data-tab=photos]')?.click();toast('Click the new photo in the library. Esc cancels.',9000)}
+function doReplace(id){const e=REP;endReplace();if(!e||!S.pages.some(p=>p.els.includes(e))||!P.get(id)||e.lk)return;if(e.id===id){toast('That photo is already there.');return}e.id=id;e.px=e.py=.5;S.sel=[e];touch();tray();sync();commit();toast('Photo replaced. Ctrl+Z brings the old one back.')}
+function addPh(id,at){if(narrow.matches)return;const s=one();let hit=at?hitTest(at):s?.t==='i'?s:null;if(!at&&!hit)hit=pg().els.find(e=>e.t==='i'&&!e.id&&!e.lk&&!e.hid);
   if(hit?.t==='i'){hit.id=id;hit.z=1;hit.px=hit.py=.5;S.sel=[hit]}
   else{const p=P.get(id),ia=p.w/p.h,H=pgH();let w=.6,h=w/ia;if(h>H*.8){h=H*.8;w=h*ia}newImg(id,at?at.x-w/2:(1-w)/2,at?at.y-h/2:(H-h)/2,w,h)}
   touch();tray();sync();commit()}
@@ -484,32 +541,33 @@ function addPh(id,at){if(narrow.matches)return;const s=one();let hit=at?hitTest(
 const pt=ev=>{const b=cv.getBoundingClientRect(),a=ev.clientX-b.left,c=ev.clientY-b.top;return{x:(a-V.x)/V.s-dxOf(S.cur),y:(c-V.y)/V.s,r:1/V.s,a,c}};
 const loc=(e,q)=>{const t=-(e.rot||0)*RAD,dx=q.x-e.x-e.w/2,dy=q.y-e.y-e.h/2;return{x:dx*Math.cos(t)-dy*Math.sin(t),y:dx*Math.sin(t)+dy*Math.cos(t)}};
 const inside=(e,q)=>{const l=loc(e,q);return Math.abs(l.x)<=e.w/2&&Math.abs(l.y)<=e.h/2};
-const hitTest=q=>pg().els.findLast(e=>inside(e,q));
+const hitTest=q=>pg().els.findLast(e=>!e.hid&&!e.lk&&inside(e,q));
 function handleAt(e,q){const l=loc(e,q);if(Math.hypot(l.x,l.y+e.h/2+ROT*q.r)<9*q.r)return'rot';const t=8*q.r;return handles(e).find(i=>Math.abs(l.x-(HP[i][0]-.5)*e.w)<t&&Math.abs(l.y-(HP[i][1]-.5)*e.h)<t)??-1}
 /* page under the pointer becomes active; returns the point in its coordinates */
 function activate(q){const g=groupOf(S.cur);if(g.length<2)return q;const k=Math.floor(q.x+dxOf(S.cur));if(k<0||k>=g.length)return q;
   const abs=q.x+dxOf(S.cur);let to=g[k];
-  if(isS())for(const j of[...g].reverse()){const l={...q,x:abs-g.indexOf(j)};if(S.pages[j].els.some(e=>inside(e,l))){to=j;break}}
+  if(isS())for(const j of[...g].reverse()){const l={...q,x:abs-g.indexOf(j)};if(S.pages[j].els.some(e=>!e.hid&&inside(e,l))){to=j;break}}
   if(to!==S.cur){S.cur=to;S.sel=[];film();tplSoon()}return{...q,x:abs-dxOf(to)}}
 function snaps(skip){const H=pgH(),b=bleedU(),m=safeU(),X=[0,.5,1,m,1-m],Y=[0,H/2,H,m,H-m];if(b){if(!innerL(S.cur))X.push(-b);if(!innerR(S.cur))X.push(1+b);Y.push(-b,H+b)}
   if(isS()&&groupOf(S.cur).length>1){X.push(...(innerL(S.cur)?[-1,-1-b]:[2,2+b]))}
   if(S.grid){const st=(isC()?5:10)/pw();for(let a=st;a<1;a+=st)X.push(a);for(let a=st;a<H;a+=st)Y.push(a)}
-  for(const e of pg().els)if(!skip.includes(e)){const a=aabb(e);X.push(a.x0,(a.x0+a.x1)/2,a.x1);Y.push(a.y0,(a.y0+a.y1)/2,a.y1)}return{X,Y}}
+  for(const e of pg().els)if(!skip.includes(e)&&!e.hid){const a=aabb(e);X.push(a.x0,(a.x0+a.x1)/2,a.x1);Y.push(a.y0,(a.y0+a.y1)/2,a.y1)}return{X,Y}}
 const near=(vals,lines,t)=>{let b=null;for(const v of vals)for(const l of lines){const d=l-v;if(Math.abs(d)<t&&(!b||Math.abs(d)<Math.abs(b.d)-1e-9))b={d,l}}return b};
 let space=false;
 cv.onpointerdown=ev=>{if(narrow.matches)return;endEdit();cv.focus({preventScroll:true});let q=pt(ev);
   if(space||ev.button===1){drag={m:'pan',a:q.a,c:q.c,x:V.x,y:V.y};cv.setPointerCapture(ev.pointerId);cv.style.cursor='grabbing';return}
   if(ev.button)return;cv.setPointerCapture(ev.pointerId);
-  const s=one();let hi=s?handleAt(s,q):-1;
-  if(hi===-1){q=activate(q);let e=hitTest(q);if(s&&S.tool==='c'&&S.sel[0]===s&&inside(s,q))e=s;
+  const s=one();let hi=s&&!s.lk&&!s.hid?handleAt(s,q):-1;
+  if(hi===-1){q=activate(q);let e=hitTest(q);if(s&&!s.lk&&!s.hid&&S.tool==='c'&&S.sel[0]===s&&inside(s,q))e=s;
     if(!e){if(!ev.shiftKey)S.sel=[];drag={m:'q',q,keep:[...S.sel]};sync();redraw();return}
     if(ev.shiftKey)S.sel=S.sel.includes(e)?S.sel.filter(a=>a!==e):[...S.sel,e];else if(!S.sel.includes(e))S.sel=[e];
     if(!S.sel.length){sync();redraw();return}}
+  S.sel=S.sel.filter(a=>!a.lk&&!a.hid);if(!S.sel.length){sync();redraw();return}
   const e=S.sel[0];drag={m:hi==='rot'?'rot':hi>=0?'r':S.tool==='c'&&one()?.t==='i'?'p':'m',hi,q,o:S.sel.map(a=>({...a})),sn:snaps(S.sel),u:union(S.sel.map(a=>aabb(a)))};
   sync();redraw()};
 cv.onpointermove=ev=>{const q=pt(ev);if(!drag){hover(q);return}
   if(drag.m==='pan'){V.x=drag.x+q.a-drag.a;V.y=drag.y+q.c-drag.c;V.fit=false;redraw();return}
-  if(drag.m==='q'){marq={x0:Math.min(q.x,drag.q.x),y0:Math.min(q.y,drag.q.y),x1:Math.max(q.x,drag.q.x),y1:Math.max(q.y,drag.q.y)};const hit=pg().els.filter(e=>{const a=aabb(e);return a.x0<marq.x1&&a.x1>marq.x0&&a.y0<marq.y1&&a.y1>marq.y0});S.sel=[...new Set([...drag.keep,...hit])];redraw();return}
+  if(drag.m==='q'){marq={x0:Math.min(q.x,drag.q.x),y0:Math.min(q.y,drag.q.y),x1:Math.max(q.x,drag.q.x),y1:Math.max(q.y,drag.q.y)};const hit=pg().els.filter(e=>{if(e.hid||e.lk)return false;const a=aabb(e);return a.x0<marq.x1&&a.x1>marq.x0&&a.y0<marq.y1&&a.y1>marq.y0});S.sel=[...new Set([...drag.keep,...hit])];redraw();return}
   let dx=q.x-drag.q.x,dy=q.y-drag.q.y;if(!drag.on&&Math.hypot(dx,dy)<3*q.r)return;drag.on=true;const e=S.sel[0],o=drag.o[0],t=7*q.r;guides=[];
   if(drag.m==='m'){if(ev.shiftKey)Math.abs(dx)>Math.abs(dy)?dy=0:dx=0;const u=drag.u;
     if(!ev.altKey){const a=near([u.x0+dx,(u.x0+u.x1)/2+dx,u.x1+dx],drag.sn.X,t),b=near([u.y0+dy,(u.y0+u.y1)/2+dy,u.y1+dy],drag.sn.Y,t);if(a){dx+=a.d;guides.push({x:a.l})}if(b){dy+=b.d;guides.push({y:b.l})}}
@@ -534,7 +592,7 @@ cv.onpointerup=cv.onpointercancel=up;
 const CUR=['nwse','ns','nesw','ew'];
 function hover(q){if(space){cv.style.cursor='grab';return}const s=one(),h=s?handleAt(s,q):-1;if(h==='rot'){cv.style.cursor='grab';return}if(h>=0){const a=Math.round(((h*45+(s.rot||0))%180+180)%180/45)%4;cv.style.cursor=CUR[a]+'-resize';return}
   const e=hitTest(q);cv.style.cursor=!e?'':S.tool==='c'&&e.t==='i'?'move':e.t==='t'?'text':'default'}
-cv.ondblclick=ev=>{if(narrow.matches)return;const e=one(),q=pt(ev);if(!e||!inside(e,q))return;if(e.t==='t')startEdit(e);else if(e.id)tool(S.tool==='c'?'v':'c');else $('#file').click()};
+cv.ondblclick=ev=>{if(narrow.matches)return;const e=one(),q=pt(ev);if(!e||!inside(e,q))return;if(e.t==='t'){if(!e.sh)startEdit(e)}else if(e.id)tool(S.tool==='c'?'v':'c');else $('#file').click()};
 cv.addEventListener('wheel',ev=>{ev.preventDefault();const q=pt(ev),e=one();
   if(ev.ctrlKey||ev.metaKey){zoomTo(V.s*Math.exp(-ev.deltaY*.0022*(ev.deltaMode?16:1)),q.a,q.c);return}
   if(S.tool==='c'&&e?.t==='i'&&inside(e,q)){e.z=clamp(e.z-ev.deltaY*.002,1,4);touch();sync();later();return}
@@ -548,31 +606,56 @@ function startEdit(e){endEdit();edit={e,was:e.text};S.sel=[e];ed.value=e.text;ed
 function placeEd(){const e=edit.e,s=V.s,f=e.size*s,st=ed.style;setF(MC,e,s);MC.textBaseline='alphabetic';const m=MC.measureText('H'),A=m.fontBoundingBoxAscent,D=m.fontBoundingBoxDescent,shift=baseOf(e)*s-((e.lh*f-A-D)/2+A);
   Object.assign(st,{left:V.x+(dxOf(S.cur)+e.x)*s+'px',top:V.y+e.y*s+'px',width:e.w*s+1+'px',height:e.h*s+'px',font:`${e.italic?'italic ':''}${e.bold?700:400} ${f}px/${e.lh} ${fam(e.font)},serif`,letterSpacing:e.ls*f+'px',color:e.color,textAlign:e.align,transform:`rotate(${e.rot||0}deg) translateY(${shift}px)`})}
 function endEdit(){if(!edit)return;const{e,was}=edit;edit=null;ed.hidden=true;if(!e.text.trim()){pg().els=pg().els.filter(q=>q!==e);S.sel=[];touch();sync()}if(e.text!==was)commit();redraw()}
-ed.oninput=()=>{const e=edit.e;e.text=ed.value;fitH(e);touch();$('#txt').value=e.text;syncNums();later()};
+ed.oninput=()=>{const e=edit.e;e.text=ed.value;delete e.tpl;fitH(e);touch();$('#txt').value=e.text;syncNums();later()};
 ed.onblur=endEdit;ed.onkeydown=ev=>{if(ev.key==='Escape'){ev.preventDefault();cv.focus();endEdit()}ev.stopPropagation()};
 function addText(role='body',go=true){if(narrow.matches)return;endEdit();const e=mkTxt(styleTxt(role)),m=Math.max(safeU(),.06);e.x=m;e.w=1-2*m;fitH(e);e.y=Math.max(m,(pgH()-e.h)/2);pg().els.push(e);S.sel=[e];tool('v');touch();sync();commit();fl(e.font).then(()=>{fitH(e);redraw();if(go)startEdit(e)})}
 
 /* ---------- panels ---------- */
 /* something on the current page changed: redraw now, record history when it settles */
 function touch(live){for(const e of S.sel)syncPano(e);mark(pg());redraw();if(!live){sideLater();tplSoon()}}
-let sl=0;const sideLater=()=>{clearTimeout(sl);sl=setTimeout(()=>{layList();dpiBox()},80)};
+let sl=0;const sideLater=()=>{clearTimeout(sl);sl=setTimeout(()=>{layList();dpiBox();persState()},80)};
 const mmv=v=>String(Math.round(v*pw()*10)/10);
 function syncNums(){const e=one();if(!e)return;for(const k of['x','y','w','h'])setv('#f_'+k,mmv(e[k]));setv('#f_r',e.rot||0);if(e.t==='i'){for(const[r,o,v,f]of[['#zoom','#o_z',e.z,e.z.toFixed(2)+'×'],['#ppx','#o_x',e.px,Math.round(e.px*100)+'%'],['#ppy','#o_y',e.py,Math.round(e.py*100)+'%'],['#stz','#o_s',e.st||0,(e.st||0).toFixed(1)+'°']]){$(r).value=v;$(o).textContent=f}dpiBox()}}
 const setv=(s,v)=>{const i=$(s);if(i!==document.activeElement)i.value=v};
 function dpiBox(){const e=one();if(e?.t!=='i')return;const p=P.get(e.id),d=$('#dpi');if(!p?.w){d.textContent=e.id?'Missing':'Empty';$('#pinf').textContent=e.id?'':'Click a photo in the library to place it here.';return}
   const n=Math.round(dpiOf(e)),r=p.w/(imgGeom(e).w*1080),lv=isC()?(r<.6?'err':r<.98?'warn':'ok'):n<150?'err':n<200?'warn':'ok';d.replaceChildren(mk('span',{className:'dot '+lv}),isC()?`${Math.round(r*100)}% of needed pixels`:`${n} DPI`);
   $('#pinf').textContent=[p.name,`${p.w} × ${p.h}`,p.cam].filter(Boolean).join(', ')}
-function layList(){const l=$('#lay'),els=[...pg().els].reverse();$('#lays').hidden=!els.length;l.replaceChildren(...els.map(e=>{const b=mk('button',{},mk('span',{textContent:e.t==='t'?e.text.split('\n')[0]||'Text':P.get(e.id)?.name||'Empty photo box'}));b.insertAdjacentHTML('afterbegin',svg(e.t==='t'?'type':'image'));b.onclick=()=>{S.sel=[e];sync();redraw()};return mk('li',{},b)}))}
-function sync(){const n=S.sel.length,e=one();$('#props').hidden=!n;$('#pgp').hidden=!!n;
+/* ---------- layers palette: front first, with hide, lock, rename and drag to reorder ---------- */
+let ren=null,lfocus=null;
+const layName=e=>e.nm||(e.sh?(e.sh==='ellipse'?'Circle':'Colour box'):e.t==='t'?e.text.split('\n')[0]||'Text':P.get(e.id)?.name||'Empty photo box');
+function layMove(e,d){const p=pg(),i=p.els.indexOf(e),j=i+d;if(i<0||j<0||j>=p.els.length)return;[p.els[i],p.els[j]]=[p.els[j],p.els[i]];lfocus=e;mark(p);redraw();layList();commit()}
+function layList(){if(ren)return;const l=$('#lay'),p=pg(),els=[...p.els].reverse();$('#lays').hidden=!els.length;
+  const sig=S.cur+'#'+els.map(e=>[layName(e),e.hid?1:0,e.lk?1:0,e.op??1,e.t,e.id||''].join('|')).join('\n');
+  if(l.dataset.sig===sig&&l.children.length===els.length){[...l.children].forEach((li,i)=>li.classList.toggle('on',S.sel.includes(els[i])));return}
+  l.dataset.sig=sig;
+  l.replaceChildren(...els.map(e=>{const li=mk('li',{draggable:true,className:(S.sel.includes(e)?'on ':'')+(e.hid?'off':'')});
+    const flag=(k,on,off,icOn,icOff,fn)=>{const b=mk('button',{className:'ic',type:'button',title:e[k]?on:off});b.setAttribute('aria-label',(e[k]?on:off)+': '+layName(e));b.setAttribute('aria-pressed',!!e[k]);b.innerHTML=svg(e[k]?icOn:icOff);b.onclick=ev=>{ev.stopPropagation();fn();syncPano(e);mark(p);redraw();layList();sync();commit()};return b};
+    const eye=flag('hid','Show layer','Hide layer','eyeoff','eye',()=>{e.hid=!e.hid;if(e.hid)S.sel=S.sel.filter(a=>a!==e)});
+    const lock=flag('lk','Unlock layer','Lock layer','lock','unlock',()=>{e.lk=!e.lk});
+    const ph=e.t==='i'&&e.id?P.get(e.id):null,th=mk('span',{className:'th2'});if(ph?.url)th.append(mk('img',{src:ph.url,alt:'',draggable:false}));else th.innerHTML=svg(e.sh?'shape':e.t==='t'?'type':'image');
+    const nm=mk('button',{className:'nm',type:'button',title:'Click to select. Double-click to rename. Alt+Up or Down moves it.'},th,mk('span',{textContent:layName(e)}));
+    if(e.op<1)nm.append(mk('span',{className:'pc',textContent:Math.round(e.op*100)+'%'}));
+    nm.onclick=ev=>{S.sel=ev.shiftKey||ev.ctrlKey||ev.metaKey?(S.sel.includes(e)?S.sel.filter(a=>a!==e):[...S.sel,e]):[e];if(e.hid&&S.sel.includes(e))S.sel=S.sel.filter(a=>a!==e);sync();redraw()};
+    nm.onkeydown=ev=>{if(ev.altKey&&(ev.key==='ArrowUp'||ev.key==='ArrowDown')){ev.preventDefault();layMove(e,ev.key==='ArrowUp'?1:-1)}};
+    nm.ondblclick=()=>{ren=e;const inp=mk('input',{type:'text',value:e.nm||'',maxLength:60,placeholder:'Name'});inp.setAttribute('aria-label','Layer name');nm.replaceWith(inp);inp.focus();inp.select();
+      const done=ok=>{if(ren!==e)return;ren=null;if(ok){e.nm=inp.value.trim().slice(0,60);syncPano(e);mark(p);commit()}layList()};
+      inp.onkeydown=k=>{k.stopPropagation();if(k.key==='Enter')done(true);else if(k.key==='Escape')done(false)};inp.onblur=()=>done(true)};
+    if(lfocus===e)setTimeout(()=>{nm.focus();lfocus=null});
+    const ix=p.els.indexOf(e);
+    li.ondragstart=ev=>{ev.dataTransfer.setData('folio/layer',String(ix));ev.dataTransfer.effectAllowed='move';li.classList.add('drag')};li.ondragend=()=>li.classList.remove('drag');
+    li.ondragover=ev=>{if([...ev.dataTransfer.types].includes('folio/layer')){ev.preventDefault();li.classList.add('over')}};li.ondragleave=()=>li.classList.remove('over');
+    li.ondrop=ev=>{li.classList.remove('over');const f=parseInt(ev.dataTransfer.getData('folio/layer'));if(isNaN(f)||f===ix)return;ev.preventDefault();const[m]=p.els.splice(f,1);p.els.splice(ix,0,m);mark(p);redraw();layList();commit()};
+    li.append(eye,lock,nm);return li}))}
+function sync(){mstState();if(REP&&one()!==REP)endReplace();const n=S.sel.length,e=one();layList();$('#props').hidden=!n;$('#pgp').hidden=!!n;const lk=n>0&&S.sel.every(a=>a.lk);$('#props').inert=lk;$('#lkn').hidden=!lk;if(n){const o=Math.round((S.sel[0].op??1)*100);setv('#opc',o);$('#o_op').textContent=o+'%'}
   const gp=groupOf(S.cur).map(pname),nm=isC()?'Slide':'Page';$('#where').textContent=(/\d/.test(gp[0])?nm+(gp.length>1?'s ':' '):'')+(gp.length>1?gp[0]+' to '+gp.at(-1):gp[0])+(isC()?`, ${pl(S.pages.length,'slide')}`:'');
-  if(!n){const p=pg();$('#bg').value=p.bg;layList();$('#prt').hidden=$('#spn').hidden=isC();$('#pano').hidden=!isC();setv('#s_b',S.set.bleed);setv('#s_m',S.set.margin);setv('#s_p',S.set.paper);setv('#s_c',S.set.board);setv('#s_f',S.set.fold);$('#s_bd').value=S.set.bind;spine();return}
-  $('#nums').hidden=!e;$('#dist').hidden=n<3;$('#ptl').textContent=e?(e.t==='i'?'Photo box':'Text box'):n+' selected';$('#imgp').hidden=e?.t!=='i';$('#txtp').hidden=e?.t!=='t';if(!e)return;syncNums();
+  if(!n){const p=pg();$('#bg').value=p.bg;$('#prt').hidden=$('#spn').hidden=isC();$('#pano').hidden=!isC();setv('#s_b',S.set.bleed);setv('#s_m',S.set.margin);setv('#s_p',S.set.paper);setv('#s_c',S.set.board);setv('#s_f',S.set.fold);$('#s_pn').value=S.set.pn||'off';$('#s_bd').value=S.set.bind;spine();return}
+  $('#nums').hidden=!e;$('#dist').hidden=n<3;$('#ptl').textContent=e?(e.t==='i'?'Photo box':e.sh?'Colour box':'Text box'):n+' selected';$('#imgp').hidden=e?.t!=='i';$('#txtp').hidden=e?.t!=='t'||!!e.sh;$('#boxp').hidden=!e||(e.t==='t'&&!e.sh);if(!e)return;syncNums();if(!$('#boxp').hidden){const sh=!!e.sh;$('#bxt').textContent=sh?'Fill and border':'Frame style';$('#bx_kw').hidden=$('#bx_fw').hidden=!sh;$('#bx_rw').hidden=e.sh==='ellipse';$('#bx_k').value=e.sh||'rect';$('#bx_fc').value=e.fc||'#000000';setv('#bx_fa',Math.round((e.fa??1)*100));$('#o_fa').textContent=Math.round((e.fa??1)*100)+'%';setv('#bx_rad',Math.round((e.rad||0)*100));$('#o_rad').textContent=Math.round((e.rad||0)*100)+'%';setv('#bx_bd',e.bd||0);$('#bx_bc').value=e.bc||'#000000';$('#bx_bm').value=e.bm||'normal'}
   if(e.t==='i'){for(const k of['fx','fy','bw'])press($('#'+k),e[k]);$('#split').hidden=!isC()||!!e.pano||!e.id;if(!$('#split').hidden){const a=arOf(e)*pgH();setv('#spn_n',clamp(Math.round(a),2,10))}}
   else{setv('#txt',e.text);fontList();$('#font').value=e.font;setv('#sz',ptOf(e));$('#col').value=e.color;setv('#lh',e.lh);setv('#ls',e.ls);press($('#bold'),e.bold);press($('#ital'),e.italic);$$('[data-a]').forEach(b=>press(b,b.dataset.a===e.align))}}
 function spine(){const sh=Math.ceil(S.pages.length/2),w=sh*S.set.paper+2*S.set.board,[,W,H]=dim(),b=S.set.bleed,f=v=>String(Math.round(v*10)/10);$('#spine').replaceChildren(mk('b',{textContent:`${f(w)} mm spine`}),mk('br'),mk('small',{textContent:`${pl(S.pages.length,'page')} on ${pl(sh,'sheet')}. A flat cover is ${f(2*W+w+2*b)} × ${f(H+2*b)} mm with bleed, before any wrap your printer adds.`}))}
 function fontList(){const f=$('#font'),k=[...CF.keys()].join('|');if(f.dataset.k===k&&f.options.length)return;f.dataset.k=k;const g=(l,a)=>a.length?mk('optgroup',{label:l},...a.map(n=>mk('option',{textContent:n,value:n}))):null;f.replaceChildren(...[g('Your fonts',[...CF.keys()]),g('Book fonts',Object.keys(FONTS)),g('System fonts, exported as images',SYS)].filter(Boolean));
   $('#cfonts').replaceChildren(...[...CF.keys()].map(n=>{const s=mk('p',{textContent:n});s.style.cssText=`font:20px/1.5 "cf ${n.replace(/["\\]/g,'')}"`;return s}))}
-function tabs(side,t){$$(`[data-tabs=${side}] [role=tab]`).forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});$$(`#${side} .pane`).forEach(p=>p.hidden=p.dataset.pane!==t);if(t==='layouts')tplList()}
+function tabs(side,t){$$(`[data-tabs=${side}] [role=tab]`).forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});$$(`#${side} .pane`).forEach(p=>p.hidden=p.dataset.pane!==t);if(t==='layouts')tplList();if(t==='style')themeFonts()}
 $$('[role=tablist]').forEach(l=>{l.onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tabs(l.dataset.tabs,b.dataset.tab)};l.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const b=[...l.children],n=b[(b.indexOf(document.activeElement)+d+b.length)%b.length];n.focus();n.click();e.stopPropagation()}});
 /* layout browser: kind of layout, number of photos, mirrored */
 const LT={kind:'page',n:'',f:false};let tl=0;
@@ -596,9 +679,103 @@ function tplList(){clearTimeout(tl);const box=$('#tpls');if($('[data-pane=layout
     if(LT.kind!=='mine')return q;const d=mk('button',{className:'rm',title:'Delete this layout'});d.setAttribute('aria-label','Delete layout '+t.name);d.innerHTML=svg('x');d.onclick=()=>dropLayout(t.k);return mk('div',{className:'mine'},q,d)}));
   if(foc)box.querySelector(`[data-k="${foc}"]`)?.focus({preventScroll:true})}
 $$('[data-lk]').forEach(b=>b.onclick=()=>{LT.kind=b.dataset.lk;tplList()});$('#lflip').onclick=()=>{LT.f=!LT.f;tplList()};$('#ln').onchange=e=>{LT.n=e.target.value;tplList()};$('#lsave').onclick=()=>saveLayout();$('#goS').onclick=()=>$('[data-mode=spreads]').click();
-function packList(){$('#packs').replaceChildren(...Object.entries(PACKS).map(([k,p])=>{const b=mk('button',{className:'pack'},mk('span',{className:'sw',textContent:'Ag'}),mk('span',{className:'tx'},mk('b',{textContent:p.name}),mk('small',{textContent:p.d})));b.firstChild.style.cssText=`background:${p.bg};color:${p.ink};font-family:${fam(p.head)},serif`;press(b,S.set.style===k);b.onclick=()=>applyPack(k);return b}))}
 function typeList(){const p=pack();$('#types').replaceChildren(mk('h3',{textContent:'Add text'}),...Object.entries(TYPES).map(([k,[n,pt]])=>{const s=styleTxt(k),a=mk('span',{textContent:n});a.style.cssText=`font:${s.italic?'italic ':''}${Math.min(24,pt+5)}px/1.2 ${fam(s.font)},serif`;const b=mk('button',{className:'typ'},a,mk('small',{textContent:pt+' pt'}));b.onclick=()=>addText(k);return b}));[p.head,p.body,p.cap].forEach(fl)}
 
+/* ---------- themes: the Style tab, ready-made sets for occasions, and the theme maker ---------- */
+/* The user's own themes are kept in this browser for every book (MYT) and copied into a book when it uses one,
+   so the book still looks right when it is opened somewhere else. */
+let MYT=[];                                   /* [{k, p}] */
+let TE=null;                                  /* the theme being edited: {k, p}, or null */
+const saveMyThemes=()=>idb('meta','readwrite',q=>q.put(MYT,'themes'));
+const bookThemes=()=>S.set.themes||{};
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+/* every theme as [key, theme]: the built-in ones, then the user's own */
+function allThemes(){const mine=new Map(Object.entries(bookThemes()));for(const t of MYT)if(!mine.has(t.k))mine.set(t.k,t.p);return[...Object.entries(PACKS),...mine]}
+const themeOf=k=>packOf(k)||MYT.find(t=>t.k===k)?.p;
+function useTheme(k){const p=themeOf(k);if(!p)return;
+  if(!PACKS[k]){const th={...bookThemes(),[k]:p};for(const x of Object.keys(th)){if(Object.keys(th).length<=12)break;if(x!==k&&x!==S.set.style)delete th[x]}S.set.themes=th}
+  applyPack(k)}
+function themeCard(k,p){const b=mk('button',{className:'pack',type:'button'},mk('span',{className:'sw',textContent:'Ag'}),mk('span',{className:'tx'},mk('b',{textContent:p.name}),mk('small',{textContent:p.d})));
+  b.firstChild.style.cssText=`background:${p.bg};color:${p.ink};font-family:${fam(p.head)},serif`;press(b,S.set.style===k);b.onclick=()=>useTheme(k);
+  if(PACKS[k])return b;
+  const ed=mk('button',{className:'q',type:'button',textContent:'Edit'}),rm=mk('button',{className:'q danger',type:'button',textContent:'Delete'});ed.setAttribute('aria-label','Edit theme '+p.name);rm.setAttribute('aria-label','Delete theme '+p.name);
+  ed.onclick=()=>openMaker(k);rm.onclick=()=>dropTheme(k);
+  return mk('div',{className:'mythemes'},b,mk('div',{className:'row'},ed,rm))}
+function packList(){if(TE)return;const list=allThemes();
+  $('#packs').replaceChildren(...[...PACK_GROUPS,'My themes'].flatMap(g=>{const items=list.filter(([,p])=>(p.grp||'My themes')===g);return items.length?[mk('h3',{textContent:g}),...items.map(([k,p])=>themeCard(k,p))]:[]}))}
+/* the swatches use each theme's own title font, so load them when the tab is opened */
+const themeFonts=()=>allThemes().forEach(([,p])=>fl(p.head));
+async function dropTheme(k){const p=themeOf(k);if(!p)return;if(S.set.style===k){toast('This book uses that theme. Choose another theme first.');return}
+  if(!await ask('Delete this theme?',`"${p.name}" is removed from your themes. Books that already use it keep their look.`,'Delete theme'))return;
+  MYT=MYT.filter(t=>t.k!==k);saveMyThemes();if(S.set.themes?.[k]){const th={...S.set.themes};delete th[k];S.set.themes=Object.keys(th).length?th:undefined;commit()}packList()}
+
+function closeMaker(){TE=null;$('#themed').hidden=true;$('#packs').hidden=false;$('#themenew').hidden=false;packList()}
+function openMaker(k){const base=k?themeOf(k):pack();if(!base)return;TE={k:k||null,p:{...base}};const q=TE.p,box=$('#themed');
+  $('#packs').hidden=true;$('#themenew').hidden=true;box.hidden=false;
+  const fld=(label,el)=>mk('label',{className:'stk'},mk('span',{textContent:label}),el);
+  const name=mk('input',{type:'text',maxLength:40,value:k?q.name:'',placeholder:'My theme'});name.setAttribute('aria-label','Theme name');
+  const col=(id,key,label)=>{const i=mk('input',{type:'color',value:q[key],id});i.setAttribute('aria-label',label);i.oninput=()=>{q[key]=i.value;up()};return i};
+  const fsel=(key,label)=>{const f=mk('select',{});f.setAttribute('aria-label',label);const g=(l,a)=>a.length?mk('optgroup',{label:l},...a.map(n=>mk('option',{textContent:n,value:n}))):null;
+    f.replaceChildren(...[g('Your fonts',[...CF.keys()]),g('Book fonts',Object.keys(FONTS)),g('System fonts, exported as images',SYS)].filter(Boolean));
+    if(![...f.options].some(o=>o.value===q[key]))f.prepend(mk('option',{value:q[key],textContent:q[key]}));f.value=q[key];f.onchange=()=>{q[key]=f.value;fl(f.value).then(up);up()};return f};
+  const chk=(key,label)=>{const i=mk('input',{type:'checkbox',checked:!!q[key]});i.onchange=()=>{q[key]=i.checked;up()};return mk('label',{className:'chk'},i,mk('span',{textContent:label}))};
+  const num=(key,label,lo,hi,st)=>{const i=mk('input',{type:'number',min:lo,max:hi,step:st,value:q[key]});i.setAttribute('aria-label',label);i.oninput=()=>{const v=parseFloat(i.value);if(!isNaN(v)){q[key]=clamp(v,lo,hi);up()}};return mk('label',{className:'fld'},mk('span',{textContent:label}),i,mk('span',{textContent:'mm\u00a0'}))};
+  const ls=mk('input',{type:'range',min:-.05,max:.15,step:.01,value:q.ls});ls.setAttribute('aria-label','Title letter spacing');ls.oninput=()=>{q.ls=parseFloat(ls.value);up()};
+  const pv=mk('div',{className:'tprev'},mk('div',{className:'tt',textContent:'A quiet title'}),mk('div',{className:'tb',textContent:'Body text sits here, set in the theme\u2019s text font.'}),mk('div',{className:'tc',textContent:'A caption, 12 June'}));
+  const warn=mk('p',{className:'mute twarn',hidden:true});
+  function up(){const[t,b,c]=pv.children;pv.style.cssText=`background:${q.bg};color:${q.ink}`;t.style.cssText=`font:30px/1.1 ${fam(q.head)},serif;letter-spacing:${q.ls}em`;b.style.cssText=`font:14px/1.5 ${fam(q.body)},sans-serif`;c.style.cssText=`font:${q.ci?'italic ':''}12px/1.4 ${fam(q.cap)},serif`;
+    const r=contrast(q.bg,q.ink);warn.hidden=r>=4.5;warn.textContent=r<3?'These two colours are very close. The text will be hard to read.':'These colours are a little close. Check that the text reads clearly.'}
+  const save=mk('button',{className:'pri',type:'button',textContent:k?'Save theme':'Save and use'}),cancel=mk('button',{className:'q',type:'button',textContent:'Cancel'});
+  cancel.onclick=closeMaker;
+  save.onclick=()=>{const p={...q,name:name.value.trim().slice(0,40)||'My theme',d:'Your own theme',grp:'My themes'},key=TE.k||'my-'+uid();
+    const i=MYT.findIndex(t=>t.k===key);if(i>=0)MYT[i]={k:key,p};else MYT.push({k:key,p});if(MYT.length>24)MYT.shift();saveMyThemes();
+    const inBook=!!bookThemes()[key];if(inBook||!TE.k)S.set.themes={...bookThemes(),[key]:p};
+    const now=!TE.k||S.set.style===key;closeMaker();if(now)useTheme(key);else{if(inBook)commit();toast('Theme saved')}};
+  box.replaceChildren(mk('h3',{textContent:k?'Edit theme':'Make your own theme'}),mk('small',{className:'mute',textContent:k?'':'Starts from the theme you are using now.'}),fld('Name',name),pv,warn,
+    mk('div',{className:'g2'},fld('Page colour',col('t_bg','bg','Page colour')),fld('Text colour',col('t_ink','ink','Text colour'))),
+    fld('Title font',fsel('head','Title font')),fld('Text font',fsel('body','Text font')),fld('Caption font',fsel('cap','Caption font')),
+    chk('ci','Italic captions'),fld('Title letter spacing',ls),chk('bw','Photos in black and white'),
+    mk('div',{className:'g2'},num('m','Margin',4,30,.5),num('g','Gap',0,10,.5)),mk('div',{className:'row'},save,cancel));
+  [q.head,q.body,q.cap].forEach(f=>fl(f).then(up));up();name.focus()}
+$('#themenew').onclick=()=>openMaker();
+/* ---------- master elements: design a footer, a frame or a title strip once, repeat it on many pages ----------
+   A master is a named set of text boxes and colour boxes. Each page that uses it holds its own copy at the back of the page,
+   tagged with the master's id (mid), so selecting, moving, locking and printing work like any other box.
+   "Update all pages" copies the set on the current page over every other page that has it. */
+const MAXM=8;
+const mastersOf=()=>S.set.masters||[],masterBy=id=>mastersOf().find(m=>m.id===id);
+const withM=(p,id)=>p.els.filter(e=>e.mid===id),copyEl=e=>JSON.parse(JSON.stringify(e));
+const mPages=id=>S.pages.filter(p=>p.els.some(e=>e.mid===id));
+const MWHERE={all:'All pages except the cover and back',every:'Every page, cover and back too',left:'Left-hand pages only',right:'Right-hand pages only',this:'Only this page for now'};
+function mTargets(w,cur){return S.pages.map((p,i)=>i).filter(i=>i!==cur&&(w==='every'||!pnSkip(i)&&(w==='all'||isS()&&(w==='left'&&i%2===1||w==='right'&&i>0&&i%2===0))))}
+function putMaster(id,def,i){const p=S.pages[i];p.els=[...def.map(copyEl),...p.els.filter(e=>e.mid!==id)];mark(p)}
+function gcMasters(){const used=new Set(S.pages.flatMap(p=>p.els.map(e=>e.mid).filter(Boolean)));const keep=mastersOf().filter(m=>used.has(m.id));if(keep.length)S.set.masters=keep;else delete S.set.masters}
+/* the boxes a master can hold: text and colour boxes. Photo boxes belong to the layout, so they stay out */
+const mOk=e=>e.t==='t'&&!e.lk;
+function openRepeat(){const sel=S.sel.filter(mOk),have=S.sel.find(e=>e.mid);if(!sel.length){toast('Select a text box or colour box first. Photo boxes cannot be repeated.');return}
+  const d=$('#dmst'),m=$('#ms_m'),w=$('#ms_w'),nm=$('#ms_n'),inf=$('#ms_i'),lst=mastersOf();
+  m.replaceChildren(...[...lst.map(x=>mk('option',{value:x.id,textContent:x.name+' ('+pl(mPages(x.id).length,'page')+')'})),...(lst.length<MAXM?[mk('option',{value:'new',textContent:'New master…'})]:[])]);
+  m.value=have?.mid&&masterBy(have.mid)?have.mid:lst.length?lst[0].id:'new';nm.value=sel.length===1&&sel[0].text?sel[0].text.split('\n')[0].slice(0,24):'Footer';
+  w.replaceChildren(...Object.entries(MWHERE).filter(([k])=>isS()||(k!=='left'&&k!=='right')).map(([k,v])=>mk('option',{value:k,textContent:v})));
+  const show=()=>{$('#ms_nw').hidden=m.value!=='new';const t=mTargets(w.value,S.cur).length;inf.textContent=w.value==='this'?'Nothing is added to other pages yet. You can add it later.':`Goes on ${pl(t,'other page')}, behind each page's own boxes. Existing copies of this master on those pages are replaced.`};
+  m.onchange=w.onchange=show;show();
+  $('#ms_p').textContent=sel.length+(sel.length>1?' boxes are':' box is')+' used as the master. Change one copy, then press Update all pages to change the rest.';
+  d.returnValue='no';d.onclose=()=>{if(d.returnValue!=='yes')return;repeatNow(sel,m.value,nm.value.replace(/\s+/g,' ').trim().slice(0,40),w.value)};d.showModal();(m.value==='new'?nm:m).focus()}
+function repeatNow(sel,choice,name,where){let id=choice;
+  if(choice==='new'){if(mastersOf().length>=MAXM){toast('A book can hold '+MAXM+' masters. Remove one first.');return}id=uid().slice(0,8);S.set.masters=[...mastersOf(),{id,name:name||'Master '+(mastersOf().length+1)}]}
+  const keep=S.sel.slice();for(const e of sel)e.mid=id;const def=withM(pg(),id),t=mTargets(where,S.cur);for(const i of t)putMaster(id,def,i);
+  S.sel=keep.filter(e=>pg().els.includes(e));all();commit();sync();toast(t.length?`Repeated on ${pl(t.length,'page')}.`:'Master saved on this page.')}
+function updateMaster(){const e=one();if(!e?.mid)return;const id=e.mid,def=withM(pg(),id);let n=0;S.pages.forEach((p,i)=>{if(p!==pg()&&p.els.some(q=>q.mid===id)){putMaster(id,def,i);n++}});all();commit();sync();toast(n?`Updated ${pl(n,'other page')}.`:'No other page uses this master yet.')}
+function detachMaster(){const sel=S.sel.filter(e=>e.mid);if(!sel.length)return;for(const e of sel)delete e.mid;gcMasters();touch();sync();commit();toast('Now an ordinary box on this page.')}
+async function removeMaster(){const e=one();if(!e?.mid)return;const id=e.mid,m=masterBy(id),n=mPages(id).length;
+  if(!await ask(`Remove “${m?.name||'master'}” everywhere?`,`This deletes its boxes from ${pl(n,'page')}. Ctrl+Z brings them back.`,'Remove'))return;
+  for(const p of S.pages){const k=p.els.length;p.els=p.els.filter(q=>q.mid!==id);if(p.els.length!==k)mark(p)}S.sel=[];gcMasters();all();commit();sync()}
+function mstState(){const sel=S.sel,e=one(),box=$('#mstp');if(!box)return;box.hidden=!sel.length||!sel.some(x=>x.t==='t');if(box.hidden)return;
+  const m=e?.mid&&masterBy(e.mid),isM=!!m;$('#ms_info').textContent=isM?`Part of master “${m.name}”, on ${pl(mPages(m.id).length,'page')}.`:'Repeat this on other pages, such as a footer line, a frame or the book title.';
+  $('#ms_rep').textContent=isM?'Add to more pages…':'Repeat on other pages…';$('#ms_upd').hidden=$('#ms_det').hidden=$('#ms_del').hidden=!isM}
+$('#ms_rep').onclick=openRepeat;$('#ms_upd').onclick=updateMaster;$('#ms_det').onclick=detachMaster;$('#ms_del').onclick=removeMaster;
+$('#dmst').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const d=$('#dmst');d.returnValue='yes';d.close('yes')}});
 /* ---------- press check panel ---------- */
 let ISS=[],ck=0;const RANK={err:0,warn:1,info:2};
 const checkLater=()=>{clearTimeout(ck);ck=setTimeout(check,120)};
@@ -625,23 +802,25 @@ function tool(t){S.tool=t;$$('[data-tool]').forEach(b=>press(b,b.dataset.tool===
 
 /* ---------- controls ---------- */
 $$('[data-tool]').forEach(b=>b.onclick=()=>tool(b.dataset.tool));
-$('#t_txt').onclick=()=>addText();$('#t_box').onclick=()=>addBox();
+$('#t_shp').onclick=()=>addShape();$('#t_txt').onclick=()=>addText();$('#t_box').onclick=()=>addBox();
 function addBox(){const h=Math.min(.4,pgH()*.6);newImg(null,.25,(pgH()-h)/2,.5,h);touch();sync();commit()}
 $('#gd').onclick=()=>{S.guides=!S.guides;all()};$('#gr').onclick=()=>{S.grid=!S.grid;all()};
 $('#zi').onclick=()=>zoomTo(V.s*1.25);$('#zo').onclick=()=>zoomTo(V.s/1.25);$('#zpc').onclick=()=>{V.fit=true;redraw()};
 $$('[data-add]').forEach(b=>b.onclick=()=>$('#file').click());$('#file').onchange=e=>{add(e.target.files);e.target.value=''};
-$('#sort').onchange=$('#unp').onchange=tray;$('#auto').onclick=()=>autofill(+$('#dens').value);
+$('#sort').onchange=$('#unp').onchange=tray;$('#auto').onclick=async()=>{const n=emptyBoxes().length;if(n&&!await ask('Auto-fill adds new pages',`This book still has ${n} empty photo box${n>1?'es':''}. Auto-fill does not use them: it adds new pages after the last page. Fill photos puts your photos into the empty boxes instead.`,'Add pages anyway'))return;autofill(+$('#dens').value)};
 const num=(id,fn)=>$(id).oninput=ev=>{const e=one(),v=parseFloat(ev.target.value);if(!e||isNaN(v))return;fn(e,v);touch();syncNums();later()};
 for(const k of['x','y','w','h'])num('#f_'+k,(e,v)=>{if(k==='w'||k==='h')v=Math.max(1,v);e[k]=v/pw();if(e.t==='t')fitH(e)});
 num('#f_r',(e,v)=>e.rot=((v+540)%360+360)%360-180);
 num('#zoom',(e,v)=>e.z=v);num('#ppx',(e,v)=>e.px=v);num('#ppy',(e,v)=>e.py=v);num('#stz',(e,v)=>e.st=Math.abs(v)<.25?0:v);
 $('#zoom').onpointerdown=()=>tool('c');
+$('#opc').oninput=ev=>{const r=parseFloat(ev.target.value);if(isNaN(r))return;const v=clamp(r,0,100)/100;for(const e of S.sel)if(!e.lk)e.op=v;$('#o_op').textContent=Math.round(v*100)+'%';touch();later()};
+$('#repph').onclick=()=>REP?endReplace():startReplace();
 for(const k of['fx','fy','bw'])$('#'+k).onclick=()=>{const e=one();e[k]=!e[k];touch();sync();commit()};
 $$('[data-al]').forEach(b=>b.onclick=()=>{const a=b.dataset.al,m=S.sel.length>1,u=m?union(S.sel.map(e=>aabb(e))):{x0:0,y0:0,x1:1,y1:pgH()};for(const e of S.sel){const q=aabb(e);
   if(a==='l')e.x+=u.x0-q.x0;if(a==='r')e.x+=u.x1-q.x1;if(a==='c')e.x+=(u.x0+u.x1-q.x0-q.x1)/2;if(a==='t')e.y+=u.y0-q.y0;if(a==='b')e.y+=u.y1-q.y1;if(a==='m')e.y+=(u.y0+u.y1-q.y0-q.y1)/2}touch();syncNums();commit()});
 $$('[data-ds]').forEach(b=>b.onclick=()=>{const X=b.dataset.ds==='x',A=X?'x0':'y0',B=X?'x1':'y1',l=S.sel.map(e=>({e,q:aabb(e)})).sort((m,n)=>m.q[A]-n.q[A]),sum=l.reduce((t,o)=>t+o.q[B]-o.q[A],0),u=union(l.map(o=>o.q)),gap=(u[B]-u[A]-sum)/(l.length-1);let p=u[A];for(const o of l){o.e[X?'x':'y']+=p-o.q[A];p+=o.q[B]-o.q[A]+gap}touch();commit()});
 function layer(a){const p=pg(),s=S.sel;if(!s.length)return;endEdit();
-  if(a==='del'){p.els=p.els.filter(e=>!s.includes(e));if(!p.els.some(e=>e.pano))delete p.pano;S.sel=[]}
+  if(a==='del'){const k=s.filter(e=>!e.lk);if(k.length<s.length)toast(k.length?'Locked layers were kept. Unlock them to delete.':'That layer is locked. Unlock it first.');p.els=p.els.filter(e=>!k.includes(e));if(!p.els.some(e=>e.pano))delete p.pano;S.sel=s.filter(e=>e.lk)}
   else if(a==='dup'){const c=s.map(e=>{const{pano,...r}=e;return{...r,x:e.x+.03,y:e.y+.03}});p.els.push(...c);S.sel=c}
   else if(a==='front'||a==='back'){const r=p.els.filter(e=>!s.includes(e)),k=p.els.filter(e=>s.includes(e));p.els=a==='front'?[...r,...k]:[...k,...r]}
   else{const L=p.els,u=a==='up',ix=s.map(e=>L.indexOf(e)).sort((m,n)=>u?n-m:m-n);for(const i of ix){const j=u?i+1:i-1;if(j<0||j>=L.length||s.includes(L[j]))continue;[L[i],L[j]]=[L[j],L[i]]}}
@@ -653,7 +832,7 @@ $('#rstc').onclick=()=>{Object.assign(one(),{z:1,px:.5,py:.5,st:0,fx:false,fy:fa
 $('#spn_n').innerHTML=[2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n} slides</option>`).join('');
 $('#dosplit').onclick=()=>splitPano(one(),+$('#spn_n').value);
 const tx=(id,ev,fn,now)=>$(id)[ev]=v=>{const e=one();if(e?.t!=='t')return;if(fn(e,v.target)===false)return;fitH(e);touch();syncNums();if(now){sync();commit()}else later()};
-tx('#txt','oninput',(e,t)=>{e.text=t.value});
+tx('#txt','oninput',(e,t)=>{e.text=t.value;delete e.tpl});
 tx('#font','onchange',(e,t)=>{e.font=t.value;fl(e.font).then(()=>{fitH(e);touch();syncNums();commit()})},true);
 tx('#sz','oninput',(e,t)=>{const v=parseFloat(t.value);if(!(v>=1))return false;e.size=ptU(v)});
 tx('#col','oninput',(e,t)=>{e.color=t.value});
@@ -677,6 +856,17 @@ function setBleed(v){const tr=tracked(),o=bleedU(),h=pgH();S.set.bleed=v;const n
   S.pages.forEach((p,i)=>{for(const e of p.els){if(e.t!=='i'||e.rot||done.has(e))continue;const at=(a,b)=>Math.abs(a-b)<.1/pw();let x0=e.x,y0=e.y,x1=e.x+e.w,y1=e.y+e.h;const hi=innerR(i)?2:1,lo=innerL(i)?-1:0;
     if(at(x0,lo-o))x0=lo-n;if(at(x1,hi+o))x1=hi+n;if(at(y0,-o))y0=-n;if(at(y1,h+o))y1=h+n;Object.assign(e,{x:x0,y:y0,w:x1-x0,h:y1-y0})}})}
 
+
+/* box style panel: colour boxes and photos */
+$('#bx_bm').innerHTML=Object.entries(BLEND).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+const boxSet=(id,ev,fn)=>$(id)[ev]=v=>{const e=one();if(!e||e.lk||e.t==='t'&&!e.sh)return;fn(e,v.target);touch();$('#o_fa').textContent=Math.round((e.fa??1)*100)+'%';$('#o_rad').textContent=Math.round((e.rad||0)*100)+'%';ev==='onchange'?(sync(),commit()):later()};
+boxSet('#bx_k','onchange',(e,t)=>{e.sh=t.value});
+boxSet('#bx_fc','oninput',(e,t)=>{e.fc=t.value});
+boxSet('#bx_fa','oninput',(e,t)=>{e.fa=clamp(+t.value/100,0,1)});
+boxSet('#bx_rad','oninput',(e,t)=>{e.rad=clamp(+t.value/100,0,1);if(!e.rad)delete e.rad});
+boxSet('#bx_bd','oninput',(e,t)=>{const v=parseFloat(t.value);if(!(v>=0))return;e.bd=clamp(v,0,20);if(!e.bd)delete e.bd;else if(!e.bc)e.bc=pack().ink});
+boxSet('#bx_bc','oninput',(e,t)=>{e.bc=t.value;if(!e.bd)e.bd=.5});
+boxSet('#bx_bm','onchange',(e,t)=>{if(t.value==='normal')delete e.bm;else e.bm=t.value});
 /* ---------- page size dialog ---------- */
 const mmText=(w,h)=>{const f=v=>String(Math.round(v*10)/10);return`${f(w)} × ${f(h)} mm`};
 const sizeName=()=>{const[l,w,h,g]=dim();return S.size==='custom'?mmText(w,h):g==='Blurb'?'Blurb '+l.toLowerCase():/^A\d/.test(l)?l+' '+g.toLowerCase():l};
@@ -697,16 +887,18 @@ $('#undo').onclick=()=>travel(-1);$('#redo').onclick=()=>travel(1);
 $('#pcb').onclick=()=>tabs('right','check');
 $('#theme').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme==='dark';r.dataset.theme=d?'light':'dark';try{localStorage.folioTheme=r.dataset.theme}catch{}colors()};
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',colors);narrow.addEventListener('change',()=>{V.fit=true;S.sel=[];all()});
+$('#s_pn').innerHTML=Object.entries(PN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#s_pn').onchange=e=>{const k=e.target.value;if(k==='off')delete S.set.pn;else S.set.pn=k;all();commit()};
 $('#s_bd').onchange=e=>{S.set.bind=e.target.value;S.set.fold=BIND[S.set.bind][1];sync();commit();check()};
 let clip=[];
 addEventListener('keyup',e=>{if(e.key===' '){space=false;if(!drag)cv.style.cursor=''}});
-addEventListener('keydown',ev=>{const c=ev.ctrlKey||ev.metaKey,k=ev.key.toLowerCase(),done=()=>ev.preventDefault();
+addEventListener('keydown',ev=>{const c=ev.ctrlKey||ev.metaKey,k=ev.key.toLowerCase(),done=()=>ev.preventDefault();if(k==='escape'&&REP){endReplace();toast('Replace cancelled.',2000);return}
   if(document.querySelector('dialog:modal')||narrow.matches)return;
   if(c&&k==='s'){done();saveFolder();return}if(c&&k==='e'){done();$('#exp').click();return}
   const a=document.activeElement;if(a.closest('#dhelp'))return;const typing=a.matches('textarea,select,input:not([type=range]):not([type=checkbox]):not([type=color])');
   if(c&&!typing||c&&a.type==='number'){if(k==='z'){done();travel(ev.shiftKey?1:-1);return}if(k==='y'){done();travel(1);return}}
   if(typing)return;
-  if(c){if(k==='a'){done();S.sel=[...pg().els];sync();redraw()}else if(k==='d'){done();layer('dup')}else if(k==='c'&&S.sel.length&&!getSelection().toString()){clip=structuredClone(S.sel)}else if(k==='v'&&clip.length){done();const n=structuredClone(clip);n.forEach(e=>{delete e.pano;e.x+=.02;e.y+=.02});clip=structuredClone(n);pg().els.push(...n);S.sel=n;touch();tray();sync();commit()}
+  if(c){if(k==='a'){done();S.sel=pg().els.filter(e=>!e.hid&&!e.lk);sync();redraw()}else if(k==='d'){done();layer('dup')}else if(k==='c'&&S.sel.length&&!getSelection().toString()){clip=structuredClone(S.sel)}else if(k==='v'&&clip.length){done();const n=structuredClone(clip);n.forEach(e=>{delete e.pano;e.x+=.02;e.y+=.02});clip=structuredClone(n);pg().els.push(...n);S.sel=n;touch();tray();sync();commit()}
     else if(k==='0'){done();V.fit=true;redraw()}else if(k==='='||k==='+'){done();zoomTo(V.s*1.25)}else if(k==='-'){done();zoomTo(V.s/1.25)}else if(k==='['){done();layer('back')}else if(k===']'){done();layer('front')}return}
   if(ev.altKey)return;
   if(k===' '&&(a===cv||a===document.body)){done();if(!space){space=true;if(!drag)cv.style.cursor='grab'}return}
@@ -714,8 +906,8 @@ addEventListener('keydown',ev=>{const c=ev.ctrlKey||ev.metaKey,k=ev.key.toLowerC
   if(k==='?'){done();openHelp('keys');return}
   if(k==='v'||k==='c')tool(k);else if(k==='t'){done();addText()}else if(k==='b')addBox();else if(k==='p'&&!isC())openPreview();else if(k===';')$('#gd').click();else if(k==='g')$('#gr').click();
   else if(k==='escape'){if(S.tool==='c')tool('v');else S.sel=[];sync();redraw()}
-  else if(S.sel.length){if(k==='delete'||k==='backspace'){done();layer('del')}else if(k==='[')layer('down');else if(k===']')layer('up');else if(k==='enter'&&a===cv&&one()?.t==='t'){done();startEdit(one())}
-    else if(k.startsWith('arrow')&&a.type!=='range'&&!a.closest('[role=tablist]')){done();const d=(ev.shiftKey?5:.5)/pw();for(const e of S.sel){if(k==='arrowleft')e.x-=d;if(k==='arrowright')e.x+=d;if(k==='arrowup')e.y-=d;if(k==='arrowdown')e.y+=d}touch();syncNums();later()}}
+  else if(S.sel.length){if(k==='delete'||k==='backspace'){done();layer('del')}else if(k==='[')layer('down');else if(k===']')layer('up');else if(k==='enter'&&a===cv&&one()?.t==='t'&&!one().sh){done();startEdit(one())}
+    else if(k.startsWith('arrow')&&a.type!=='range'&&!a.closest('[role=tablist]')){done();const d=(ev.shiftKey?5:.5)/pw();for(const e of S.sel){if(e.lk)continue;if(k==='arrowleft')e.x-=d;if(k==='arrowright')e.x+=d;if(k==='arrowup')e.y-=d;if(k==='arrowdown')e.y+=d}touch();syncNums();later()}}
 });
 /* ---------- book preview ----------
    Leaves, not pages: leaf k shows page 2k on its front and page 2k+1 on its back, which is how the Spreads view pairs them.
@@ -823,6 +1015,48 @@ function leaf(x,s,h,ov,hard,hid,out){const k=B.lf,a=B.a,sin=Math.sin(a),L=leaves
     const sp=Math.max(0,Math.cos(ang[j]-(front?.62:2.35)))**(gl?60:10)*(gl?.42:.07)*Math.min(1,sin*3);if(sp>.01){x.fillStyle=`rgba(255,255,255,${sp})`;x.fillRect(x0,y,e,full)}}
   /* paper edge */
   x.strokeStyle=board?'rgba(0,0,0,.35)':'rgba(255,255,255,.75)';x.lineWidth=board?Math.max(1.2,S.set.board*s/pw()*.6):1;const yy=(h/2+O)*s*end[1];x.beginPath();x.moveTo(end[0],-yy);x.lineTo(end[0],yy);x.stroke()}
+/* ---------- patch notes: what changed in each version, in plain words ----------
+   One entry per release, newest first. APP_V is the version people are running. The app compares it with the last version
+   a person has seen, and shows a dot on the help button until they open "What's new".
+   Groups: New, Improved, Good to know. Keep each line short and say what the person can now do. */
+const APP_V='2.3.0';
+const NOTES=[
+{v:'2.3.0',date:'22 December 2026',title:'Starter books, themes, layers and more',groups:[
+['New',[
+'Start from a template. Wedding (40 pages), Birthday (24) and Christening (20) books with the pages already in order. Open File, then Start from a template.',
+'Fill photos in order. One click puts your photos into the empty boxes, by the date they were taken.',
+'Personalise. Type the names, date and venue once and every page is filled in. Open it again any time to change them.',
+'Nine occasion themes for weddings, birthdays and christenings, and a theme maker to build your own.',
+'A Layers list. See everything on the page, drag to reorder, hide with the eye, lock with the padlock, and double-click to rename.',
+'Opacity for photos, text and boxes, kept in the print PDF.',
+'Colour boxes and shapes. Soft panels, circles, rounded photo corners, borders and blend modes such as Multiply.',
+'Master boxes. Make a footer, frame or strip once, repeat it on other pages, and change it everywhere in one click.',
+'Page numbers, in the centre or the outer corner, top or bottom. The cover and back cover stay bare.',
+'Replace photo. Swap a picture and keep its box, zoom and tilt.',
+'Delete a photo from the library. Folio tells you how many pages use it and keeps the empty box.',
+'Shareable flipbook. Export your book as one web page file that anyone opens in a browser and pages through. No account, no upload.']],
+['Improved',[
+'Auto-fill asks first when empty photo boxes are left, because it adds new pages after the last one.',
+'The Press check shows an empty template box as a warning, not an error.',
+'A photo that runs across the fold no longer makes its neighbouring page look empty in the Press check.',
+'Help covers every new feature, and the shortcut list includes the layer keys.']],
+['Good to know',[
+'Your books and photos stay in your browser, as before. Nothing is uploaded.',
+'A book that uses the new features looks plainer if you open it in an older Folio, which does not know about them. Keep using this version for those books.',
+'Master boxes hold text and colour boxes. Photo boxes cannot be repeated.',
+'Page numbers use your theme text color, so check pages with a dark full-page photo in Preview.']]
+]}
+];
+
+/* the notes as help-page markup */
+function notesHtml(){return NOTES.map((n,i)=>`<h2>Version ${n.v}${n.date?' · '+n.date:''}</h2><p><b>${n.title}</b></p>${n.groups.map(([g,l])=>`<h2>${g}</h2><ul>${l.map(x=>'<li>'+x+'</li>').join('')}</ul>`).join('')}`).join('')}
+/* a dot on the help button until the notes are opened */
+function newDot(on){const h=document.documentElement,b=document.getElementById('helpb');if(on){h.dataset.new='1';b?.setAttribute('aria-label','Help. New features are listed under What is new.')}else{delete h.dataset.new;b?.setAttribute('aria-label','Help')}}
+function seenNew(){newDot(false);idb('meta','readwrite',q=>q.put(APP_V,'seenv'))}
+/* run once the saved book has been read. A first visit with nothing saved is not told about "new" things */
+async function checkNew(hadBook){const sv=await idb('meta','readonly',q=>q.get('seenv'));if(sv===APP_V)return;
+  if(!sv&&!hadBook){idb('meta','readwrite',q=>q.put(APP_V,'seenv'));return}
+  newDot(true);setTimeout(()=>{if(document.documentElement.dataset.new)toast('Folio '+APP_V+' has new features. Open Help (?) and choose What is new.',8000)},1500)}
 /* ---------- help ----------
    One full-page dialog holds the whole guide, so opening it never disturbs the book underneath.
    Each topic: [id, group, title, one-line summary, search words, where "Show me" points, body].
@@ -832,7 +1066,7 @@ const KEYS=[
 ['Pages and files',[['Export','Ctrl E'],['Save to a folder','Ctrl S'],['Preview the book','P'],['Previous page, next page','Page Up, Page Down'],['Open help','F1'],['Open this list','?']]],
 ['Tools',[['Select','V'],['Crop','C'],['Add text','T'],['Add photo box','B'],['Guides','; '],['Grid','G']]],
 ['Editing',[['Undo','Ctrl Z'],['Redo','Ctrl Shift Z, Ctrl Y'],['Select everything on the page','Ctrl A'],['Copy, paste','Ctrl C, Ctrl V'],['Duplicate','Ctrl D'],['Delete','Delete'],['Move by 0.5 mm','Arrow keys'],['Move by 5 mm','Shift Arrow keys'],['Edit the selected text','Enter']]],
-['Layers',[['Backward, forward','[, ]'],['To back, to front','Ctrl [, Ctrl ]']]],
+['Layers',[['Backward, forward','[, ]'],['To back, to front','Ctrl [, Ctrl ]'],['Move the selected row in the Layers list','Alt Up, Alt Down']]],
 ['View',[['Zoom in, zoom out','Ctrl +, Ctrl −'],['Zoom at the pointer','Ctrl scroll'],['Fit the page','Ctrl 0'],['Move around the page','Space drag']]],
 ['While dragging',[['Add to the selection','Shift click'],['Move in a straight line','Shift'],['Keep proportions from a corner','Shift'],['Rotate in 15° steps','Shift'],['Turn snapping off','Alt']]],
 ['In the book preview',[['Turn the page','Arrow keys, Space'],['First page, last page','Home, End'],['Close','Esc']]]];
@@ -857,6 +1091,8 @@ const HT=[
 <li><b>Check and export.</b> Open [Press check] and fix what it lists. Then click [out|Export] and choose [Print PDF].</li>
 </ol>
 <p>Next, see {tour|what each part of the window does}, or go straight to {export|sending the book to a printer}.</p>`],
+
+['whatsnew','start','What is new','The changes in the latest version.','new update patch notes release version changelog changes latest features added','',`${notesHtml()}`],
 
 ['tour','start','Find your way around','What each part of the window is for.','window interface screen workspace panels toolbar where','',`
 ${FIG.map}
@@ -884,7 +1120,9 @@ ${FIG.map}
 <h2>Find the ones you have not used</h2>
 <p>Photos already in the book are dimmed and ticked. Turn on [Unplaced only] to hide them. The sort menu orders the library by date, by name, or in the order you added them.</p>
 <h2>Remove a photo</h2>
-<p>To take a photo off the page, select it and press ~Delete~. It goes back to the library. To remove it from the library too, point at it and click [x|]. Only photos that are not on a page can be removed.</p>
+<p>To take a photo off the page, select it and press ~Delete~. It goes back to the library. To remove it from the library too, point at it and click [x|]. If the photo is on a page, Folio asks first and leaves an empty photo box where it was. Ctrl Z brings it back.</p>
+<h2>Swap a photo and keep the box</h2>
+<p>Select the photo, then click [Replace photo] on the [Design] tab. Click the new photo in the library. The box, the zoom and the tilt stay, and the new photo is centered. ~Esc~ cancels. ~Ctrl Z~ brings the old photo back.</p>
 <h2>Where your photos go</h2>
 <p>They stay on this device. Folio does not upload them.</p>`],
 
@@ -903,6 +1141,24 @@ ${FIG.map}
 </ul>
 <h2>Try a different result</h2>
 <p>Press ~Ctrl Z~, choose another density and run it again. To change one page, pick another {layouts|layout} for it.</p>`],
+
+['templates','make','Start from a template','Wedding, birthday and christening books with the pages already in order.','starter template wedding birthday christening baby album fill photos personalise names date venue placeholder frames empty boxes order','left:photos|#fillbox',`
+<p>A template gives you a whole book with the pages in a sensible order and empty photo boxes ready to fill. Your imported photos are kept.</p>
+<ol class="steps">
+<li>Open [File] and choose [Start from a template…].</li>
+<li>Pick Wedding album (40 pages), Birthday book (24 pages) or Christening album (20 pages), and a theme. Each one suggests a theme that suits it.</li>
+<li>Folio asks first if the book you have open has anything in it, because a template replaces it.</li>
+<li>Fill in the names and date when the Personalise window opens. You can skip it and do it later.</li>
+<li>Add your photos, then click [wand|Fill photos in order].</li>
+</ol>
+<h2>What the pages show</h2>
+<p>Each empty photo box is a soft frame in the theme color with a label such as “Getting ready 2”. The frames are only for you. They never print and never appear in an export. In the Press check they show as a warning, so you can see how many are still empty.</p>
+<h2>Fill photos in order</h2>
+<p>Folio puts photos that are not used yet into the empty boxes, in the order they were taken. For each box it looks at the next few photos and takes the one whose shape fits best. If you have fewer photos than boxes, the rest stay empty. ~Ctrl Z~ takes the whole fill back. You can also drag photos into the boxes yourself.</p>
+<p>[Auto-fill] works differently: it adds new pages after the last page. If empty boxes are left, Folio asks before it does that.</p>
+<h2>Personalise</h2>
+<p>The sample text has placeholders in square brackets, such as Names, Date and Venue. On the [Photos] tab, click [Personalise…], type what you know, and every placeholder in the book is filled in at once. Leave a line empty to keep its placeholder.</p>
+<p>Folio remembers your answers in the book. Open [Personalise…] again to change a name or a date, and every page changes with it. Empty a line to bring its placeholder back. A text box you retyped by hand keeps your own words.</p>`],
 
 ['layouts','make','Use layouts','54 arrangements for pages and spreads, plus your own.','template preset grid arrangement mirror save spread words mine','left:layouts|#tpls',`
 <ol class="steps">
@@ -964,13 +1220,83 @@ ${FIG.map}
 </ol>
 <p>The font is saved with the book and embedded in the Print PDF. Georgia and Helvetica are listed as system fonts. They cannot be embedded, so text set in them is exported as 600 DPI images.</p>`],
 
-['style','make','Set the look of the whole book','Four styles, plus page colors.','theme style gallery blank sheet journal night background color paper','left:style|#packs',`
-<p>Open the [Style] tab and click a style.</p>
-<dl><dt>Gallery</dt><dd>White page, Playfair titles.</dd><dt>Blank Sheet</dt><dd>Black and white photos, wide margins, typewriter captions.</dd><dt>Journal</dt><dd>Warm paper color, Garamond throughout.</dd><dt>Night</dt><dd>Black page, quiet sans serif type.</dd></dl>
-<p class="note">A style changes every page. It replaces your fonts, text colors, page colors, and the black and white setting of every photo. Choose it early. ~Ctrl Z~ undoes it.</p>
-<p>A style does not move anything. Layouts you apply afterwards use its margins.</p>
+['style','make','Set the look of the whole book','13 themes in four groups, and your own.','theme style gallery blank sheet journal night wedding birthday christening ivory blush black tie confetti sunny party soft blue pink pearl theme maker custom own colors fonts background color paper','left:style|#packs',`
+<p>Open the [Style] tab and click a theme. A theme sets the fonts, text color, page color, margins and the black and white setting of the photos.</p>
+<h2>The themes</h2>
+<dl>
+<dt>Everyday</dt><dd>Gallery, Blank Sheet, Journal and Night.</dd>
+<dt>Wedding</dt><dd>Ivory, Blush and Black tie.</dd>
+<dt>Birthday</dt><dd>Confetti, Sunny and Party night.</dd>
+<dt>Christening</dt><dd>Soft blue, Soft pink and Pearl.</dd>
+</dl>
+<p class="note">A theme changes every page. It replaces your fonts, text colors, page colors, and the black and white setting of every photo. Choose it early. ~Ctrl Z~ brings the old look back.</p>
+<p>A theme does not move anything. Layouts you apply afterwards use its margins.</p>
+<h2>Make your own theme</h2>
+<ol class="steps">
+<li>On the [Style] tab, click [Make your own theme]. It starts from the theme you are using now.</li>
+<li>Give it a name, then choose the page color, the text color and the fonts for titles, body text and captions. A preview at the top shows the result as you go.</li>
+<li>Set the margins, the gap between photos and, if you like, black and white photos and letter spacing for titles.</li>
+<li>Click [Save and use]. The theme is saved and put on your book. It then appears under [My themes], where you can [Edit] or [Delete] it.</li>
+</ol>
+<p>If the text and page colors are too close, Folio warns you, because the words would be hard to read when printed. Your themes are kept in this browser and are also saved inside each book that uses one, so the book looks the same on another computer.</p>
 <h2>Change one page color</h2>
 <p>Click an empty part of the page. On the [Design] tab, set [Page color]. [Use on all] copies it to every page.</p>`],
+
+['layers','make','Layers, opacity and locking','See everything on the page, reorder it, hide it, lock it.','layer palette list order front back hide show eye lock unlock opacity transparent fade rename drag','right:design|#lays',`
+<p>The [Layers] list at the top of the [Design] tab shows everything on the current page. The top of the list is the front.</p>
+<dl>
+<dt>Select</dt><dd>Click a row. This is the easiest way to pick something hidden behind a photo.</dd>
+<dt>Reorder</dt><dd>Drag a row up or down. With a row selected, ~Alt Up~ and ~Alt Down~ also move it.</dd>
+<dt>Rename</dt><dd>Double-click the name.</dd>
+<dt>Hide</dt><dd>Click the eye. A hidden item is not drawn, not printed and not exported.</dd>
+<dt>Lock</dt><dd>Click the padlock. A locked item cannot be selected, moved or deleted on the page, and its settings are switched off until you unlock it.</dd>
+</dl>
+<h2>Opacity</h2>
+<p>Select something and drag [Opacity] on the [Design] tab. 100% is solid and 0% is invisible. Opacity is kept in the print PDF as real transparency. Rows with less than 100% show their percentage in the list.</p>`],
+
+['boxes','make','Colour boxes, corners and borders','Soft panels, circles, rounded photos and tinted pictures.','shape colour color box panel rectangle circle oval fill border frame outline rounded corners radius blend multiply screen overlay darken lighten soft light tint transparency','right:design|#boxp',`
+<p>Click [Add colour box] in the toolbar below the page. It adds a soft rectangle you can resize and move like anything else. Use it as a panel behind a title, a frame, or a circle.</p>
+<h2>Style a colour box</h2>
+<p>Select it and use [Fill and border] on the [Design] tab.</p>
+<dl>
+<dt>Shape</dt><dd>Rectangle, or circle or oval.</dd>
+<dt>Fill colour and strength</dt><dd>A low strength lets the page show through.</dd>
+<dt>Rounded corners</dt><dd>From square to fully rounded.</dd>
+<dt>Border</dt><dd>Width in millimeters, and a color. A width of 0 means no border.</dd>
+<dt>Blend</dt><dd>How the box mixes with what is behind it. Multiply darkens and tints, Screen lightens, Overlay and Soft light add contrast.</dd>
+</dl>
+<h2>Round the corners of a photo</h2>
+<p>Select a photo box. [Frame style] gives it rounded corners, a border and a blend mode. A photo has no fill.</p>
+<h2>Tint a photo</h2>
+<p>Put a colour box over the photo, set its fill, and choose [Multiply] under [Blend]. The photo shows through, tinted. Use [Opacity] to make it softer.</p>
+<p>Everything here is kept in the print PDF. A colour box is still a box, so layers, locking and layouts treat it like any other. Text boxes have no fill or blend yet.</p>`],
+
+['masters','make','Repeat a footer or frame on many pages','Make it once, use it on other pages, change it everywhere.','master page repeat footer header running title frame logo same every page template copy update all detach','right:design|#mstp',`
+<p>A master is a text box or colour box you want on many pages, such as a footer line with the couple's names, a thin frame, or a colored strip at the bottom.</p>
+<ol class="steps">
+<li>Make it on one page and select it. You can select several boxes to make one master.</li>
+<li>In [Master] on the [Design] tab, click [Repeat on other pages…].</li>
+<li>Name the master and choose where it goes: all pages except the cover and back, every page, left-hand pages, right-hand pages, or only this page for now.</li>
+<li>Click [Repeat]. Each page gets its own copy, behind the page's own boxes.</li>
+</ol>
+<h2>Change it everywhere</h2>
+<p>Edit the copy on any page, then click [Update all pages]. That page's version is copied to every other page that uses the master. A copy you moved on another page goes back to the master's version when you do this.</p>
+<h2>Other choices</h2>
+<dl>
+<dt>Add to more pages</dt><dd>Select a master box and click [Add to more pages…].</dd>
+<dt>Detach</dt><dd>Makes this copy an ordinary box that no longer follows the master.</dd>
+<dt>Remove everywhere</dt><dd>Deletes the master and every copy. ~Ctrl Z~ brings it back.</dd>
+</dl>
+<p>A master can hold text boxes and colour boxes. Photo boxes cannot be repeated, because layouts place them. A book can have up to 8 masters. Left and right pages are not mirrored: for a footer that sits in the outer corner, make one master for left pages and one for right pages.</p>`],
+
+['pagenum','make','Page numbers','Number the inside pages.','page number numbering folio footer outer corner centre top bottom','right:design|#spn',`
+<p>Select an empty part of the page. On the [Design] tab, under [Binding and spine], open [Page numbers] and choose a place.</p>
+<dl>
+<dt>Bottom centre, Top centre</dt><dd>In the middle of every page.</dd>
+<dt>Bottom outer corner, Top outer corner</dt><dd>Left-hand pages get the number on the left and right-hand pages on the right.</dd>
+<dt>Off</dt><dd>No numbers. This is the setting for a new book.</dd>
+</dl>
+<p>The number is the page's place in the book, so the cover is 1 and the first inside page shows 2. The cover and the back cover never get one. A carousel has no page numbers. They use the theme's text color and sit inside the safe margin, so on a dark full-page photo they can be hard to read. Check those pages in [Preview].</p>`],
 
 ['pages','make','Work with pages and spreads','Add, move and pair pages.','add page delete duplicate move reorder facing cover back spread pairs odd even order','|#strip',`
 <p>The strip along the bottom shows every page.</p>
@@ -1023,7 +1349,7 @@ ${FIG.map}
 <li>Click [Export PDF], then open the file and page through it once.</li>
 </ol>
 <h2>Which file to choose</h2>
-<dl><dt>Print PDF</dt><dd>Photos at their original quality and sharp text. Send this one to the printer.</dd><dt>Quick PDF</dt><dd>Each page as one 200 DPI image. Use it to share a proof, or if a printer rejects the first.</dd><dt>Instagram carousel</dt><dd>Numbered JPGs in a ZIP.</dd></dl>
+<dl><dt>Print PDF</dt><dd>Photos at their original quality and sharp text. Send this one to the printer.</dd><dt>Quick PDF</dt><dd>Each page as one 200 DPI image. Use it to share a proof, or if a printer rejects the first.</dd><dt>Instagram carousel</dt><dd>Numbered JPGs in a ZIP.</dd><dt>Shareable flipbook</dt><dd>One web page file with every page in it. Anyone opens it in a browser and turns the pages with the arrow keys, a click or a swipe. It needs no account and nothing is uploaded. Because it holds your photos as pictures, send it only to people you want to see them.</dd></dl>
 <h2>Single pages or spreads</h2>
 <p>In [Spreads], the export window also offers [Facing pages as one sheet]. Leave it off unless your printer asks for spreads.</p>
 <h2>The cover</h2>
@@ -1104,7 +1430,7 @@ ${FIG.fold}
 <tr><th scope="row">Crop zoom</th><td>Up to 4 times</td></tr>
 <tr><th scope="row">Undo</th><td>100 steps, until you close Folio</td></tr>
 <tr><th scope="row">Carousel slides</th><td>4:5, exported at 1080 × 1350 pixels</td></tr>
-<tr><th scope="row">Folio version</th><td>2.2.0</td></tr>
+<tr><th scope="row">Folio version</th><td>2.3.0</td></tr>
 <tr><th scope="row">Saving to a folder</th><td>Chrome and Edge. Other browsers save a ZIP.</td></tr>
 </tbody></table>
 <h2>Working offline</h2>
@@ -1157,7 +1483,7 @@ const hTry=()=>`<p class="try"><span>Try</span>${HTRY.map(q=>`<button type="butt
 let hcur=null,hback=null;
 /* two forms: a panel docked beside the book (stays open while you work) or the full page */
 let hmode='side',hside=false,hst=[];try{if(localStorage.folioHelp==='full')hmode='full'}catch{}
-const HIC={start:'book',tour:'cursor',photos:'image',autofill:'wand',layouts:'grid',arrange:'al',crop:'crop',text:'type',style:'moon',pages:'copy',size:'swap',carousel:'right',preview:'book',export:'out',save:'save',print:'ruler',check:'check',keys:'type',limits:'file',fix:'help'};
+const HIC={whatsnew:'wand',start:'book',tour:'cursor',photos:'image',autofill:'wand',layouts:'grid',arrange:'al',crop:'crop',text:'type',style:'moon',pages:'copy',size:'swap',templates:'book',layers:'copy',boxes:'shape',masters:'copy',pagenum:'type',carousel:'right',preview:'book',export:'out',save:'save',print:'ruler',check:'check',keys:'type',limits:'file',fix:'help'};
 /* topics that fit what is selected and open right now, with the reason */
 function hNow(){const l=[],add=(id,why)=>{if(!l.some(q=>q[0]===id))l.push([id,why])},tab=n=>$(`[data-tabs=${n}] [aria-selected=true]`)?.dataset.tab,s=one(),{e,w}=tally();
   if(!live().length){add('start','No photos yet');add('photos','No photos yet');add('size','Best chosen first');return l}
@@ -1178,7 +1504,7 @@ function hResults(){const q=hq.value.trim(),{terms,hits}=hSearch(q);$('#hnav').h
   hm.innerHTML=`<div class="hres"><h1 tabindex="-1">${hits.length?`Results for “${hEsc(q)}”`:`Nothing found for “${hEsc(q)}”`}</h1>${hits.length?`<ul>${hits.map(h=>`<li><a href="#help/${h.t.id}${h.s.a?'/'+h.s.a.slice(3+h.t.id.length):''}" data-hit><b>${hMark(h.s.h||h.t.t,terms)}</b><small>${h.s.h?h.t.t:HG[h.t.g]}</small><span>${hMark(hSnip(h.s.x||h.t.d,terms),terms)}</span></a></li>`).join('')}</ul>`:`<p class="lead">Use one or two plain words, such as “margin” or “font”. You can also start from {}</p>`.replace('{}','<a href="#help">all topics</a> or <a href="#help/fix">Fix a problem</a>.')+hTry()}</div>`;
   $('#hlive').textContent=hits.length?pl(hits.length,'result'):'No results'}
 /* where: '', 'topic' or 'topic/section' */
-function hShow(where,terms,focus=true){const[id,a]=where.split('/'),t=hTopic(id);hcur=where;
+function hShow(where,terms,focus=true){const[id,a]=where.split('/'),t=hTopic(id);hcur=where;if(id==='whatsnew')seenNew();
   $('#hbk').hidden=!hst.length&&!t;$('#hnav').hidden=!t;$$('#hnav a').forEach(l=>l.getAttribute('href')==='#help/'+id?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));
   t?hArticle(t,terms):hHome();hm.scrollTop=0;const s=t&&a&&document.getElementById('h-'+id+'-'+a);if(s){s.tabIndex=-1;s.scrollIntoView({block:'start'});s.classList.add('at')}
   $('#hnav [aria-current]')?.scrollIntoView({block:'nearest'});if(focus)(s||hm.querySelector('h1')).focus({preventScroll:true})}
@@ -1269,7 +1595,7 @@ async function buildPdf({raster,marks,sheets},on){
     f.used=new Map();m.glyphCache={access:()=>[...f.used.values()].sort((a,b)=>a.id-b.id)};f.cff=!!m.font.directory.tables['CFF '];if(f.cff)m.isCFF=()=>true;return f}catch{return null}})());return fonts.get(k)}
   async function text(page,e,ops){const f=await font(e),lines=linesOf(e),fk=f?.embedder?.font,feat=e.ls?{liga:false,clig:false}:undefined;let runs=null;
     try{if(f&&lines.every(l=>[...l].every(c=>fk.hasGlyphForCodePoint(c.codePointAt(0)))))runs=lines.map(l=>{const r=fk.layout(l,feat);r.positions.length&&r.glyphs.forEach(g=>g.advanceWidth);return r})}catch{}
-    if(!runs){/* no font file: a 600 DPI image of the words */note.text.add(e.font);const W=pw()/25.4*600,m=e.size*.4,c=document.createElement('canvas');c.width=Math.ceil((e.w+2*m)*W);c.height=Math.ceil((e.h+2*m)*W);const x=c.getContext('2d');paintEl(x,{...e,x:m,y:m,rot:0},W,{bmp:()=>null});
+    if(!runs){/* no font file: a 600 DPI image of the words */note.text.add(e.font);const W=pw()/25.4*600,m=e.size*.4,c=document.createElement('canvas');c.width=Math.ceil((e.w+2*m)*W);c.height=Math.ceil((e.h+2*m)*W);const x=c.getContext('2d');paintEl(x,{...e,x:m,y:m,rot:0,op:1},W,{bmp:()=>null});
       const im=await doc.embedPng(await(await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer()),w=(e.w+2*m)*U,h=(e.h+2*m)*U;ops.push(q(),cf(cm,w,0,0,-h,-w/2,h/2),L.drawObject(page.node.newXObject('Im',im.ref)),Q());return}
     const name=page.node.newFontDictionary('F',f.ref),pt=e.size*U,base=baseOf(e),n=parseInt(e.color.slice(1),16);
     ops.push(L.setFillingRgbColor((n>>16)/255,(n>>8&255)/255,(n&255)/255));
@@ -1286,12 +1612,15 @@ async function buildPdf({raster,marks,sheets},on){
     ops.push(q(),cm(1,0,0,-1,off,off+th),cf(L.rectangle,-b*U,-b*U,(n+2*b)*U,(H+2*b)*U),L.clip(),L.endPath());
     if(raster){const c=await renderSheet(ls,n,pw()/25.4*200,b),im=await blobJpg(c,.92);c.width=0;ops.push(q(),cf(cm,(n+2*b)*U,0,0,-(H+2*b)*U,-b*U,(H+b)*U),L.drawObject(page.node.newXObject('Im',im.ref)),Q())}
     else{for(const l of ls){const v=parseInt(l.p.bg.slice(1),16);ops.push(L.setFillingRgbColor((v>>16)/255,(v>>8&255)/255,(v&255)/255),cf(L.rectangle,...bgRect(ls,l,b,H).map(a=>a*U)),L.fill())}
-      for(const l of ls)for(const e of l.p.els){const a=aabb(e);if(a.x1+l.dx<-b||a.x0+l.dx>n+b||a.y1<-b||a.y0>H+b)continue;
-        if(e.t==='i'&&!P.get(e.id)?.w)continue;ops.push(q(),cf(cm,1,0,0,1,(l.dx+e.x+e.w/2)*U,(e.y+e.h/2)*U));if(e.rot)ops.push(rot(e.rot));
+      for(const l of ls)for(const e of withNum(l.p)){if(e.hid)continue;const a=aabb(e);if(a.x1+l.dx<-b||a.x0+l.dx>n+b||a.y1<-b||a.y0>H+b)continue;
+        if(e.t==='i'&&!P.get(e.id)?.w)continue;ops.push(q(),cf(cm,1,0,0,1,(l.dx+e.x+e.w/2)*U,(e.y+e.h/2)*U));{const gs={};if(e.op<1){gs.ca=e.op;gs.CA=e.op}if(e.bm&&BLEND[e.bm]?.[2])gs.BM=N(BLEND[e.bm][2]);if(Object.keys(gs).length)ops.push(L.setGraphicsState(page.node.newExtGState('GS',doc.context.obj({Type:'ExtGState',...gs}))))}if(e.rot)ops.push(rot(e.rot));
         if(e.t==='i'){const{im,o}=await image(e),g=imgGeom(e),f=(u,v)=>{const[a,c]=OR[o](u,1-v);return[(g.x+a*g.w)*U,(g.y+c*g.h)*U]},O=f(0,0),A=f(1,0),B=f(0,1);note.photos++;
-          ops.push(cf(L.rectangle,-e.w*U/2,-e.h*U/2,e.w*U,e.h*U),L.clip(),L.endPath());if(e.fx||e.fy)ops.push(cm(e.fx?-1:1,0,0,e.fy?-1:1,0,0));if(e.st)ops.push(rot(e.st));
-          ops.push(cf(cm,A[0]-O[0],A[1]-O[1],B[0]-O[0],B[1]-O[1],O[0],O[1]),L.drawObject(page.node.newXObject('Im',im.ref)))}
-        else if(e.text.trim())await text(page,e,ops);ops.push(Q())}}
+          ops.push(...pdfBox(L,e,U),L.clip(),L.endPath(),q());if(e.fx||e.fy)ops.push(cm(e.fx?-1:1,0,0,e.fy?-1:1,0,0));if(e.st)ops.push(rot(e.st));
+          ops.push(cf(cm,A[0]-O[0],A[1]-O[1],B[0]-O[0],B[1]-O[1],O[0],O[1]),L.drawObject(page.node.newXObject('Im',im.ref)),Q())}
+        else{if(e.fc){const v=parseInt(e.fc.slice(1),16),a=(e.fa??1);ops.push(q());if(a<1)ops.push(L.setGraphicsState(page.node.newExtGState('GS',doc.context.obj({Type:'ExtGState',ca:a*(e.op??1),CA:a*(e.op??1)}))));ops.push(L.setFillingRgbColor((v>>16)/255,(v>>8&255)/255,(v&255)/255),...pdfBox(L,e,U),L.fill(),Q())}
+          if(e.text.trim())await text(page,e,ops)}
+        if(e.bd>0){const v=parseInt((e.bc||'#000000').slice(1),16),lw=e.bd*K;ops.push(L.setStrokingRgbColor((v>>16)/255,(v>>8&255)/255,(v&255)/255),L.setLineWidth(+lw.toFixed(4)),...pdfBox(L,e,U,lw/2),L.stroke())}
+        ops.push(Q())}}
     ops.push(Q());
     if(marks){const g=b*U+1.5*K,l=5*K,x0=off,y0=off,x1=off+tw,y1=off+th,ln=(a,c,d,e)=>ops.push(L.moveTo(a,c),L.lineTo(d,e),L.stroke());ops.push(q(),L.setStrokingCmykColor(1,1,1,1),L.setLineWidth(.25));
       for(const y of[y0,y1]){ln(x0-g,y,x0-g-l,y);ln(x1+g,y,x1+g+l,y)}for(const x of n===2?[x0,(x0+x1)/2,x1]:[x0,x1]){ln(x,y0-g,x,y0-g-l);ln(x,y1+g,x,y1+g+l)}ops.push(Q())}
@@ -1308,17 +1637,49 @@ async function saveFile(name,blob){const DL=await DLP;if(DL)try{return await DL.
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 const slug=()=>S.name.replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').trim().replace(/\s+/g,'-').slice(0,60)||'photobook';
 
+/* ---------- shareable flipbook: the whole book as one web page, no account, no upload ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function buildFlipbook(on){
+  const list=bookSheets(true),W=900,pages=[];
+  for(let i=0;i<list.length;i++){const{n,ls,name}=list[i];on(i/list.length,`Page ${name} of ${S.pages.length}`);
+    const c=await renderSheet(ls,n,W,0);pages.push({n,src:c.toDataURL('image/jpeg',.82),label:i===0&&isS()?'Cover':isS()&&n===1&&i===list.length-1&&S.pages.length>2?'Back cover':n===2?'Pages '+name.replace('-',' and '):'Page '+name,ar:c.width/c.height});c.width=0;await new Promise(r=>setTimeout(r))}
+  on(.97,'Putting the pages together');
+  const data=JSON.stringify({title:S.name,pages}).replace(/</g,'\\u003c'),bg=S.pages[0]?.bg||'#ffffff';
+  const css='*{box-sizing:border-box}html,body{margin:0;height:100%;background:#17181c;color:#e9eaee;font:15px/1.4 system-ui,sans-serif}body{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh}'+
+   'header{padding:14px 18px;display:flex;gap:12px;align-items:center}h1{font-size:15px;margin:0;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+   'button{font:inherit;color:inherit;background:#2a2c33;border:1px solid #3a3d46;border-radius:9px;padding:7px 13px;cursor:pointer}button:hover:not(:disabled){background:#353842}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:2px solid #7aa2ff;outline-offset:2px}'+
+   'main{display:grid;place-items:center;padding:0 12px;overflow:hidden;position:relative}#sheet{position:relative;max-width:100%;max-height:100%;box-shadow:0 18px 50px rgba(0,0,0,.55);border-radius:3px;background:'+bg+';transition:opacity .22s,transform .22s}#sheet img{display:block;max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);width:auto;height:auto;border-radius:3px}'+
+   '#sheet.two::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:36px;margin-left:-18px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.2) 46%,rgba(0,0,0,.3) 50%,rgba(0,0,0,.2) 54%,transparent);pointer-events:none}'+
+   '#sheet.out{opacity:0}#sheet.l{transform:translateX(-26px)}#sheet.r{transform:translateX(26px)}'+
+   '.zone{position:absolute;top:0;bottom:0;width:30%;border:0;background:none;cursor:pointer;opacity:0}.zone.p{left:0}.zone.n{right:0}'+
+   'footer{padding:12px 18px 18px;display:flex;gap:10px;align-items:center;justify-content:center}#lab{min-width:12em;text-align:center;color:#b9bcc7;font-variant-numeric:tabular-nums}'+
+   '@media(prefers-reduced-motion:reduce){#sheet{transition:none}}';
+  const js='(function(){var D=JSON.parse(document.getElementById("d").textContent),P=D.pages,i=0,s=document.getElementById("sheet"),im=s.firstChild,lab=document.getElementById("lab"),pv=document.getElementById("pv"),nx=document.getElementById("nx"),busy=false;'+
+   'function show(k,dir){if(k<0||k>=P.length||busy)return;function set(){i=k;im.src=P[i].src;im.alt=P[i].label+" of "+D.title;lab.textContent=P[i].label+"  ·  "+(i+1)+" of "+P.length;pv.disabled=i===0;nx.disabled=i===P.length-1;try{history.replaceState(null,"","#"+(i+1))}catch(e){}}'+
+   'if(!dir){set();s.className=P[i].n===2?"two":"";return}busy=true;s.className="out "+(dir>0?"l":"r")+(P[i].n===2?" two":"");setTimeout(function(){set();s.className="out "+(dir>0?"r":"l")+(P[i].n===2?" two":"");void s.offsetWidth;s.className=P[i].n===2?"two":"";busy=false},160)}'+
+   'pv.onclick=document.getElementById("zp").onclick=function(){show(i-1,-1)};nx.onclick=document.getElementById("zn").onclick=function(){show(i+1,1)};'+
+   'addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" ")show(i+1,1);else if(e.key==="ArrowLeft"||e.key==="PageUp")show(i-1,-1);else if(e.key==="Home")show(0,-1);else if(e.key==="End")show(P.length-1,1);else return;e.preventDefault()});'+
+   'var x0=null;addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});addEventListener("touchend",function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)show(i+(d<0?1:-1),d<0?1:-1)});'+
+   'var fs=document.getElementById("fs");fs.onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()};if(!document.documentElement.requestFullscreen)fs.hidden=true;'+
+   'var h=parseInt(location.hash.slice(1),10);show(h>0&&h<=P.length?h-1:0,0)})();';
+  const html=['<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>',esc(S.name),'</title><style>',css,'</style></head><body>',
+   '<header><h1>',esc(S.name),'</h1><button id="fs" type="button">Full screen</button></header>',
+   '<main><div id="sheet"><img alt=""></div><button class="zone p" id="zp" type="button" tabindex="-1" aria-hidden="true"></button><button class="zone n" id="zn" type="button" tabindex="-1" aria-hidden="true"></button></main>',
+   '<footer><button id="pv" type="button" aria-label="Previous page">&larr; Back</button><span id="lab" role="status" aria-live="polite"></span><button id="nx" type="button" aria-label="Next page">Next &rarr;</button></footer>',
+   '<script id="d" type="application/json">',data,'<\/script><script>',js,'<\/script></body></html>'].join('');
+  return new Blob([html],{type:'text/html'})}
 /* ---------- export dialog ---------- */
-const KIND={pdf:['Print PDF','Original photo quality, sharp selectable text, trim and bleed boxes. Send this one to the printer.'],quick:['Quick PDF','Every page as one 200 DPI image. Good for proofs and for printers that reject the first.'],car:['Instagram carousel','1080 × 1350 JPGs, numbered and zipped.']};
+const KIND={pdf:['Print PDF','Original photo quality, sharp selectable text, trim and bleed boxes. Send this one to the printer.'],quick:['Quick PDF','Every page as one 200 DPI image. Good for proofs and for printers that reject the first.'],car:['Instagram carousel','1080 × 1350 JPGs, numbered and zipped.'],web:['Shareable flipbook','One web page file that opens in any browser, with page turning on phone and computer. No account and no upload. It holds every page as a picture, so share it only with people you want to see the photos.']};
 $('#xk').replaceChildren(...Object.entries(KIND).map(([k,[t,d]])=>mk('label',{className:'opt'},mk('input',{type:'radio',name:'xk',value:k}),mk('b',{textContent:t}),mk('small',{textContent:d}))));
 const kind=()=>$('[name=xk]:checked')?.value;
-function xsync(){const c=kind()==='car',[,w,h]=dim(),b=isC()?0:S.set.bleed;$('#xo').hidden=c;$('#x_sw').hidden=!isS();$('#x_i').textContent=`Trim ${w} × ${h} mm, ${b?b+' mm bleed on each side':'no bleed'}. Change bleed under Print setup.`;$('#x_go').textContent=c?'Export ZIP':'Export PDF'}
+function xsync(){const c=kind()==='car'||kind()==='web',[,w,h]=dim(),b=isC()?0:S.set.bleed;$('#xo').hidden=c;$('#x_sw').hidden=!isS();$('#x_i').textContent=`Trim ${w} × ${h} mm, ${b?b+' mm bleed on each side':'no bleed'}. Change bleed under Print setup.`;$('#x_go').textContent=kind()==='web'?'Export web page':c?'Export ZIP':'Export PDF'}
 $('#xk').onchange=xsync;
 $('#exp').onclick=()=>{endEdit();if(H.h)commit();$(`[name=xk][value=${isC()?'car':'pdf'}]`).checked=true;$('#x_m').checked=S.set.marks&&!isC();$('#x_s').checked=S.set.sheets;$('#x_p').hidden=true;check();verdict($('#x_v'));xsync();$('#dexp').showModal()};
 let busy=false;$('#x_c').onclick=()=>$('#dexp').close();$('#dexp').oncancel=e=>{if(busy)e.preventDefault()};
 $('#x_go').onclick=async()=>{if(busy)return;busy=true;const k=kind(),on=(v,t)=>{$('#x_pr').value=v;$('#x_pt').textContent=t};S.set.marks=$('#x_m').checked;S.set.sheets=$('#x_s').checked;commit();$('#x_go').disabled=$('#x_c').disabled=true;$('#x_p').hidden=false;
   try{on(0,'Getting ready');await needFonts();let m='Export finished.';
     if(k==='car')await saveFile(slug()+'-carousel.zip',await buildCarousel(on));
+    else if(k==='web'){const w=await buildFlipbook(on);await saveFile(slug()+'-flipbook.html',w);m=`Finished: ${(w.size/1048576).toFixed(1)} MB. Send the file or put it on any web space. Double-click it to read.`}
     else{const r=await buildPdf({raster:k==='quick',marks:S.set.marks,sheets:S.set.sheets},on);if(r.note.text.size)m=`Finished. ${[...r.note.text].join(', ')} could not be embedded, so that text was added as 600 DPI images.`;await saveFile(slug()+(k==='quick'?'-proof.pdf':'.pdf'),r.blob)}
     on(1,m)}
   catch(e){on(0,e?.code==='declined'?'Save cancelled.':'Export failed. '+(e?.message||e))}
@@ -1353,11 +1714,22 @@ async function saveFolder(){endEdit();if(H.h)commit();if(FRAMED)return saveZip()
 async function saveZip(){try{toast('Packing the book');const z=new(need('JSZip','The ZIP library'))();z.file('book.folio.json',manifest());for(const p of live())z.file('photos/'+pfile(p),p.blob,{compression:'STORE'});for(const[n,y]of CF)z.file('fonts/'+ffile(n),y);await saveFile(slug()+'.folio.zip',await z.generateAsync({type:'blob'}));toast('Book packed as a ZIP')}catch(e){toast(e.code==='declined'?'Save cancelled.':'Could not save. '+(e.message||e),6000)}}
 const sureReplace=async()=>DIR?.ok||!live().length&&S.pages.every(p=>!p.els.length)||await ask('Replace the current book?','The book open now is only stored in this browser and will be deleted. Save it to a folder first if you want to keep it.','Replace it');
 /* keep only fields we know, with safe types: book files can come from anywhere */
-function clean(d){const n=(v,f,a=-1e3,b=1e3)=>Number.isFinite(v)?clamp(v,a,b):f,c=(v,f)=>/^#[0-9a-f]{6}$/i.test(v)?v:f,s=(v,f,m=80)=>typeof v==='string'?v.slice(0,m):f,set={...OLDSET(),...(d.set||{})},o=d.set?NEWSET():OLDSET();
-  const mode=['pages','spreads','carousel'].includes(d.mode)?d.mode:d.size==='ig'?'carousel':'pages',real=k=>k==='custom'||Object.hasOwn(SIZES,k)&&k!=='ig',size=mode==='carousel'?'ig':real(d.size)?d.size:'sq',of=(v,o,f)=>o.includes(v)?v:f;
-  return{id:s(d.id,uid()),name:s(d.name,'Untitled book'),mode,size,set:{bleed:n(set.bleed,o.bleed,0,20),margin:n(set.margin,10,0,40),paper:n(set.paper,.2,0,3),board:n(set.board,2,0,5),style:Object.hasOwn(PACKS,set.style)?set.style:'gallery',marks:!!set.marks,sheets:!!set.sheets,cw:n(set.cw,200,MINP,MAXP),ch:n(set.ch,200,MINP,MAXP),bind:Object.hasOwn(BIND,set.bind)?set.bind:'glued',fold:n(set.fold,5,0,20),cover:of(set.cover,['hard','soft'],'hard'),fin:of(set.fin,['matte','gloss'],'matte'),...(real(set.was)?{was:set.was}:{})},
-    pages:(Array.isArray(d.pages)?d.pages:[]).map(p=>({bg:c(p.bg,'#ffffff'),...(typeof p.lay?.k==='string'?{lay:{k:p.lay.k.slice(0,40),...(p.lay.f?{f:true}:{})}}:{}),...(p.pano?{pano:{g:s(p.pano.g,''),i:n(p.pano.i,0,0,50),n:n(p.pano.n,1,1,50)}}:{}),els:(p.els||[]).filter(e=>e&&(e.t==='i'||e.t==='t')).map(e=>{const g={t:e.t,x:n(e.x,.1),y:n(e.y,.1),w:n(e.w,.5,.001),h:n(e.h,.5,.001),rot:n(e.rot,0,-360,360)};
-      return e.t==='i'?{...g,id:s(e.id,null),z:n(e.z,1,1,4),px:n(e.px,.5,0,1),py:n(e.py,.5,0,1),st:n(e.st,0,-45,45),fx:!!e.fx,fy:!!e.fy,bw:!!e.bw,...(e.pano?{pano:s(e.pano,'')}:{})}
+/* the user's own themes: at most 12, each with plain colours, short names and numbers in range */
+function cleanThemes(t,c,s,n){const out={};if(!t||typeof t!=='object'||Array.isArray(t))return out;
+  for(const[k,v]of Object.entries(t)){if(Object.keys(out).length>=12)break;if(!/^my-[a-z0-9]{3,24}$/.test(k)||!v||typeof v!=='object')continue;const f=x=>s(x,'Playfair Display',60).replace(/["\\;{}]/g,'')||'Playfair Display';
+    out[k]={grp:'My themes',name:s(v.name,'My theme',40).trim()||'My theme',d:s(v.d,'Your own theme',80),m:n(v.m,10,4,30),g:n(v.g,2.4,0,10),bg:c(v.bg,'#ffffff'),ink:c(v.ink,'#222222'),head:f(v.head),body:f(v.body),cap:f(v.cap),ci:!!v.ci,ls:n(v.ls,0,-.1,.2),bw:!!v.bw}}
+  return out}
+/* the answers given in Personalise: only known brackets, short text */
+function cleanVars(v,s){const o={};if(v&&typeof v==='object')for(const[,tok]of PERSONAL)if(typeof v[tok]==='string'&&v[tok].trim())o[tok]=s(v[tok].trim(),'',80);return Object.keys(o).length?{vars:o}:{}}
+/* masters: a few named sets. Boxes pointing at a master that is missing lose the tag, unused masters are dropped */
+function cleanMasters(m,s){return Array.isArray(m)?m.filter(x=>x&&typeof x.id==='string'&&/^[a-z0-9]{3,12}$/.test(x.id)&&typeof x.name==='string').slice(0,MAXM).map(x=>({id:x.id,name:s(x.name.trim(),'Master',40)||'Master'})):[]}
+function fixMasters(o){const ms=o.set.masters||[],ok=new Set(ms.map(m=>m.id));for(const p of o.pages)for(const e of p.els)if(e.mid&&(!ok.has(e.mid)||e.t==='i'))delete e.mid;const used=new Set(o.pages.flatMap(p=>p.els.map(e=>e.mid).filter(Boolean))),keep=ms.filter(m=>used.has(m.id));if(keep.length)o.set.masters=keep;else delete o.set.masters;return o}
+function clean(d){return fixMasters(clean0(d))}
+function clean0(d){const n=(v,f,a=-1e3,b=1e3)=>Number.isFinite(v)?clamp(v,a,b):f,c=(v,f)=>/^#[0-9a-f]{6}$/i.test(v)?v:f,s=(v,f,m=80)=>typeof v==='string'?v.slice(0,m):f,set={...OLDSET(),...(d.set||{})},o=d.set?NEWSET():OLDSET();
+  const themes=cleanThemes(set.themes,c,s,n),mode=['pages','spreads','carousel'].includes(d.mode)?d.mode:d.size==='ig'?'carousel':'pages',real=k=>k==='custom'||Object.hasOwn(SIZES,k)&&k!=='ig',size=mode==='carousel'?'ig':real(d.size)?d.size:'sq',of=(v,o,f)=>o.includes(v)?v:f;
+  return{id:s(d.id,uid()),name:s(d.name,'Untitled book'),mode,size,set:{bleed:n(set.bleed,o.bleed,0,20),margin:n(set.margin,10,0,40),paper:n(set.paper,.2,0,3),board:n(set.board,2,0,5),style:Object.hasOwn(PACKS,set.style)||Object.hasOwn(themes,set.style)?set.style:'gallery',...(Object.keys(themes).length?{themes}:{}),marks:!!set.marks,sheets:!!set.sheets,cw:n(set.cw,200,MINP,MAXP),ch:n(set.ch,200,MINP,MAXP),bind:Object.hasOwn(BIND,set.bind)?set.bind:'glued',fold:n(set.fold,5,0,20),...(Object.hasOwn(PN,set.pn)&&set.pn!=='off'?{pn:set.pn}:{}),...cleanVars(set.vars,s),...(set.masters?{masters:cleanMasters(set.masters,s)}:{}),cover:of(set.cover,['hard','soft'],'hard'),fin:of(set.fin,['matte','gloss'],'matte'),...(real(set.was)?{was:set.was}:{})},
+    pages:(Array.isArray(d.pages)?d.pages:[]).map(p=>({bg:c(p.bg,'#ffffff'),...(typeof p.lay?.k==='string'?{lay:{k:p.lay.k.slice(0,40),...(p.lay.f?{f:true}:{})}}:{}),...(p.pano?{pano:{g:s(p.pano.g,''),i:n(p.pano.i,0,0,50),n:n(p.pano.n,1,1,50)}}:{}),els:(p.els||[]).filter(e=>e&&(e.t==='i'||e.t==='t')).map(e=>{const g={t:e.t,x:n(e.x,.1),y:n(e.y,.1),w:n(e.w,.5,.001),h:n(e.h,.5,.001),rot:n(e.rot,0,-360,360),...(e.op<1?{op:n(e.op,1,0,1)}:{}),...(e.hid?{hid:true}:{}),...(e.lk?{lk:true}:{}),...(typeof e.nm==='string'&&e.nm.trim()?{nm:s(e.nm.trim(),'',60)}:{}),...(e.t==='t'&&typeof e.tpl==='string'&&e.tpl?{tpl:s(e.tpl,'',2e4)}:{}),...(typeof e.mid==='string'&&/^[a-z0-9]{3,12}$/.test(e.mid)?{mid:e.mid}:{}),...(e.sh==='rect'||e.sh==='ellipse'?{sh:e.sh}:{}),...(typeof e.fc==='string'&&/^#[0-9a-f]{6}$/i.test(e.fc)?{fc:e.fc,...(e.fa<1?{fa:n(e.fa,1,0,1)}:{})}:{}),...(e.rad>0?{rad:n(e.rad,0,0,1)}:{}),...(e.bd>0?{bd:n(e.bd,0,0,20),bc:c(e.bc,'#000000')}:{}),...(typeof e.bm==='string'&&e.bm!=='normal'&&Object.hasOwn(BLEND,e.bm)?{bm:e.bm}:{})};
+      return e.t==='i'?{...g,id:s(e.id,null),z:n(e.z,1,1,4),px:n(e.px,.5,0,1),py:n(e.py,.5,0,1),st:n(e.st,0,-45,45),fx:!!e.fx,fy:!!e.fy,bw:!!e.bw,...(typeof e.ph==='string'&&e.ph?{ph:s(e.ph,'',60)}:{}),...(e.pano?{pano:s(e.pano,'')}:{})}
         :{...g,text:s(e.text,'',2e4),font:s(e.font,'Playfair Display').replace(/["\\;{}]/g,''),size:n(e.size,.05,.001,5),bold:!!e.bold,italic:!!e.italic,color:c(e.color,'#222222'),align:['left','center','right'].includes(e.align)?e.align:'left',lh:n(e.lh,1.2,.3,5),ls:n(e.ls,0,-1,3),...(TYPES[e.role]?{role:e.role}:{})}})}))}}
 async function addFont(name,bytes,keep=true){name=name.replace(/["\\;{}]/g,'').slice(0,60);const f=new FontFace('cf '+name,bytes.slice(0));await f.load();document.fonts.add(f);CF.set(name,bytes);if(keep)await idb('meta','readwrite',s=>s.put([...CF],'fonts'));return name}
 async function wipe(){endEdit();clearTimeout(H.h);H.h=0;clearTimeout(dt);if(writing)await writing;P.forEach(p=>URL.revokeObjectURL(p.url));P.clear();TB.clear();BC.clear();bytes=0;CF.clear();LOST=[];DIR=null;H.st=[];H.i=-1;S.sel=[];S.cur=0;V.fit=true;await idb('photos','readwrite',s=>s.clear());await idb('meta','readwrite',s=>{s.delete('fonts');return s.delete('dir')})}
@@ -1373,7 +1745,7 @@ async function openFolder(){if(!window.showDirectoryPicker){toast('This browser 
     await linkDir(h)}catch(e){toast('Could not open the book. '+(e.message||e),6000)}}
 $('#zipf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const z=await need('JSZip','The ZIP library').loadAsync(f),j=z.file('book.folio.json');if(!j)throw Error('There is no book.folio.json inside');const m=JSON.parse(await j.async('string'));if(!await sureReplace())return;await openBook(m,async(d,n)=>z.file(d+'/'+n)?.async('blob')||null)}catch(x){toast('Could not open the book. '+(x.message||x),6000)}};
 async function newBook(){if(!await sureReplace())return;await wipe();Object.assign(S,{id:uid(),name:'Untitled book',mode:'pages',size:'sq',set:NEWSET()});S.pages=[np()];start();tabs('left','photos')}
-const FILE={new:newBook,open:openFolder,openzip:()=>$('#zipf').click(),save:saveFolder,savezip:saveZip,help:()=>openHelp(),keys:()=>openHelp('keys')};
+const FILE={new:newBook,open:openFolder,openzip:()=>$('#zipf').click(),save:saveFolder,savezip:saveZip,whatsnew:()=>openHelp('whatsnew'),help:()=>openHelp(),starter:()=>openStarter(),keys:()=>openHelp('keys')};
 $$('[data-f]').forEach(b=>b.onclick=()=>{try{$('#fmenu').hidePopover()}catch{}FILE[b.dataset.f]()});
 $('#fmenu').addEventListener('toggle',e=>{if(e.newState==='open'){const r=$('#fileb').getBoundingClientRect();Object.assign(e.target.style,{left:r.left+'px',top:r.bottom+6+'px'})}});
 $('#save').onclick=()=>saveFolder();let later_=false;$('#keepx').onclick=()=>{later_=true;saveStat()};
@@ -1381,6 +1753,94 @@ $('#addf').onclick=()=>$('#ffile').click();
 $('#ffile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=await addFont(f.name.replace(/\.[^.]+$/,''),await f.arrayBuffer());if(DIR?.ok)dirLater();fontList();const s=one();if(s?.t==='t'){s.font=n;fitH(s);touch();sync();commit()}toast(`${n} is ready to use`)}catch{toast('That font file could not be read.')}};
 function saveStat(){const b=$('#save'),t=DIR?(DIR.busy?'Saving to folder':DIR.ok?`Saved in ${DIR.h.name}`:`Reconnect ${DIR.h.name}`):saved?'Saved in this browser':'Not saved: browser storage is full';b.className='q'+(DIR&&!DIR.ok||!DIR&&!saved?' act':'');b.title=DIR?.ok?'Changes save to this folder':FRAMED?'Click to download the book as a ZIP':'Click to save to a folder';b.replaceChildren(mk('span',{textContent:t}));b.setAttribute('aria-label',t);b.insertAdjacentHTML('afterbegin',svg(DIR?'folder':'save'));$('#keep').hidden=later_||!!DIR||!live().length}
 
+/* ---------- starter books: Wedding, Birthday, Christening ---------- */
+/* Page orders follow common photobook practice: 20 pages is the usual minimum, about 40 for a wedding, and 1 to 4 photos on most pages.
+   A unit is one spread: [layout, section name, text] where text fills the layout's text boxes by role (title, sub, body, caption).
+   A spread made of two single pages is written [[left, right], name, text]. A right page of null stays blank. */
+const STARTERS={
+wedding:{name:'Wedding album',theme:'wed-ivory',d:'40 pages and about 63 photos. Venue, getting ready, ceremony, portraits, family, reception and send-off.',
+  title:'[Names]',sub:'[Date] · [Venue]',back:'[Venue] · [Date]',units:[
+  ['s1','The venue'],['s5','Details'],['s4','Getting ready'],['s3','Getting ready together'],['s2p','Moments before'],['s3q','The processional'],['s1','The vows'],['s3x','Rings and the kiss'],['s4','The recessional'],
+  ['s2w','Couple portraits'],['s1','Couple portraits, wide'],['s4l','The wedding party'],['s8','Family formals'],['s8','Cocktail hour'],['s5','The reception'],['s1','First dance'],['s4','Cake and dance floor'],
+  [['quote','one'],'Guest messages',{sub:'“[A message from a guest]”',caption:'[Guest name]'}],['s1','The send-off']]},
+birthday:{name:'Birthday book',theme:'bday-confetti',d:'24 pages and about 40 photos. The star, guests, wishes, games, cake and candles, presents, and a page for the year ahead.',
+  title:'Happy [age], [name]!',sub:'[Date]',back:'Thank you for celebrating',units:[
+  ['s3','Meet the birthday star'],['s4','Getting ready'],['s8','Guests arrive'],
+  [['quote','tx3'],'Wishes',{sub:'“[A wish from a guest]”',caption:'[Guest name]',title:'Wishes',body:'[Photos of the notes your guests wrote]'}],
+  ['s5','Games and fun'],['s1','The cake'],['s1b','Candles and the wish',{caption:'[Your wish]'}],['s3x','Presents'],['s2p','Friends and family'],['s8','Candid laughs'],
+  [['quote',null],'The year ahead',{sub:'“[Wishes for the year ahead]”',caption:'[Name]'}]]},
+christening:{name:'Christening album',theme:'chr-blue',d:'20 pages and about 28 photos. Welcome, the church, the blessing, godparents, family and the guests who came.',
+  title:'[Baby’s name]',sub:'[Date]',back:'[Church] · [Date]',units:[
+  ['s1t','Welcome',{title:'[Baby’s name]',body:'[A blessing, or what the name means]'}],['s2p','Getting ready'],['s3','At the church'],['s3x','The blessing'],['s3q','Candle and promises'],
+  ['s2w','The godparents'],['s5','Family groups'],['s4','Portraits'],
+  [['quote','tx3'],'Who came',{sub:'“[A message from a guest]”',caption:'[Guest name]',title:'Who came',body:'[Names of the family and friends who were there]'}]]}};
+
+/* build the pages of a starter into S.pages. The book must already be in Spreads mode with its theme set */
+function starterPages(sp){const N=2+2*sp.units.length,H=pgH();S.pages=Array.from({length:N},()=>np());
+  /* cover: title and date above one photo */
+  const cv=S.pages[0],ti=Object.assign(mkTxt({...styleTxt('title'),text:sp.title,align:'center'}),{x:.1,y:.07,w:.8}),su=Object.assign(mkTxt({...styleTxt('sub'),text:sp.sub,align:'center'}),{x:.1,y:.07,w:.8});
+  fitH(ti);su.y=ti.y+ti.h+.012;fitH(su);const top=Math.max(.26,su.y+su.h+.04),ph=Object.assign(mkImg(null,.14,top,.72,Math.max(.2,Math.min(.66,H-top-.08))),{ph:'Cover photo',nm:'Cover photo'});
+  cv.els=[ph,ti,su];
+  const put=(i,key,label,tx={})=>{const t=layOf(key),out=layEls(t,i,[],[],false),imgs=out.flat().filter(e=>e.t==='i');
+    for(const e of out.flat())if(e.t==='t'&&tx[e.role]!=null)e.text=tx[e.role];
+    imgs.forEach((e,k)=>{const l=imgs.length>1?`${label} ${k+1}`:label;e.ph=l;e.nm=l});
+    S.pages[i].els.push(...out[0]);S.pages[i].lay={k:key};if(t.sp&&S.pages[i+1])S.pages[i+1].els.push(...out[1]);return imgs.length};
+  sp.units.forEach((u,k)=>{const i=1+2*k,[lay,label,tx]=u;
+    if(Array.isArray(lay)){lay.forEach((key,j)=>{if(key)put(i+j,key,label,tx)})}else put(i,lay,label,tx)});
+  put(N-1,'csq','Back cover photo',{caption:sp.back});
+  for(const p of S.pages)for(const e of p.els)if(e.t==='t')fitH(e)}
+/* a new book from a starter. The photo library is kept, so photos already imported can fill it straight away */
+async function freshBook(){endEdit();clearTimeout(H.h);H.h=0;clearTimeout(dt);if(writing)await writing;LOST=[];DIR=null;H.st=[];H.i=-1;S.sel=[];S.cur=0;V.fit=true;await idb('meta','readwrite',s=>s.delete('dir'))}
+async function makeStarter(key,theme){const sp=STARTERS[key];if(!sp||!themeOf(theme))return;if(!await sureReplace())return;await freshBook();
+  const set={...NEWSET(),style:theme};if(!PACKS[theme])set.themes={[theme]:themeOf(theme)};
+  Object.assign(S,{id:uid(),name:sp.name,mode:'spreads',size:'sq',set});starterPages(sp);start();tabs('left','photos');
+  const n=emptyBoxes().length;toast(`${sp.name} ready: ${S.pages.length} pages, ${n} photo boxes. Add your photos, then press Fill photos.`,6000);setTimeout(openPersonalise,350)}
+
+/* ---------- fill empty photo boxes with the photos not placed yet ---------- */
+const emptyBoxes=()=>S.pages.flatMap(p=>p.els.filter(e=>e.t==='i'&&!e.id&&!e.hid&&!e.lk));
+const freePhotos=()=>{const u=used();return[...P.values()].filter(p=>!p.gone&&p.w&&!u.has(p.id)).sort((a,b)=>a.date-b.date||a.t-b.t)};
+/* photos go in date order. Among the next few, the one whose shape suits the box best is taken, so a tall photo does not land in a wide box when a better one is close behind */
+function fillPhotos(){const boxes=emptyBoxes(),q=freePhotos();if(!boxes.length||!q.length)return 0;endEdit();let n=0;
+  for(const e of boxes){if(!q.length)break;const ar=e.w/e.h;let best=0,bc=1e9;for(let k=0;k<Math.min(4,q.length);k++){const c=Math.abs(Math.log((q[k].w/q[k].h)/ar))+k*.15;if(c<bc){bc=c;best=k}}
+    const [p]=q.splice(best,1);Object.assign(e,{id:p.id,z:1,px:.5,py:.5});n++}
+  for(const p of S.pages)mark(p);all();commit();return n}
+function fillState(){persState();const E=emptyBoxes().length,free=freePhotos().length,box=$('#fillbox');if(!box)return;box.hidden=!E;if(!E)return;
+  $('#filltxt').textContent=`${E} photo box${E>1?'es are':' is'} empty. ${free?`${free} photo${free>1?'s are':' is'} not placed yet.`:live().length?'All your photos are placed. The other boxes stay empty until you add more.':'Add your photos first.'}`;$('#fillph').disabled=!free}
+$('#fillph').onclick=()=>{const was=H.i,n=fillPhotos();if(!n)return;const left=emptyBoxes().length,at=H.i;
+  toast(`${n} photo${n>1?'s':''} placed${left?`. ${left} box${left>1?'es':''} still empty`:''}.`,6000,()=>{if(H.i===at)travel(-1);else toast('Use Ctrl+Z to undo.')})};
+
+/* ---------- the dialog ---------- */
+function openStarter(){const d=$('#dstart'),list=$('#st_list'),sel=$('#st_theme');let cur='wedding';
+  const themes=k=>{const sp=STARTERS[k],all=allThemes(),grp=g=>all.filter(([,p])=>(p.grp||'My themes')===g),opt=([key,p])=>mk('option',{value:key,textContent:p.name}),own=grp(STARTERS[k]&&k==='wedding'?'Wedding':k==='birthday'?'Birthday':'Christening');
+    const gr=(l,a)=>a.length?mk('optgroup',{label:l},...a.map(opt)):null;
+    sel.replaceChildren(...[gr('For this occasion',own),...['Everyday','Wedding','Birthday','Christening','My themes'].filter(g=>!own.length||g!==own[0][1].grp).map(g=>gr(g,grp(g)))].filter(Boolean));sel.value=sp.theme};
+  list.replaceChildren(...Object.entries(STARTERS).map(([k,sp])=>{const r=mk('input',{type:'radio',name:'st',value:k,checked:k===cur});r.onchange=()=>{cur=k;themes(k)};
+    return mk('label',{className:'stc'},r,mk('span',{className:'tx'},mk('b',{textContent:sp.name}),mk('small',{textContent:sp.d})))}));
+  themes(cur);d.returnValue='no';d.onclose=()=>{if(d.returnValue==='yes')makeStarter(cur,sel.value)};d.showModal()}
+
+/* ---------- personalise: fill the [brackets] that name the people, the day and the place. The answers are kept in the book,
+   and each filled text box remembers its original wording (tpl), so the answers can be changed again later ---------- */
+const PERSONAL=[['Names','[Names]','Anna & Ben'],['Name','[name]','Mia'],['Age','[age]','5th'],['Baby’s name','[Baby’s name]','Sofia'],['Date','[Date]','12 June 2027'],['Venue','[Venue]','Villa Rosa'],['Church','[Church]','St. Mary’s']];
+const srcOf=e=>e.tpl??e.text,varsOf=()=>S.set.vars||{};
+const countTok=tok=>S.pages.reduce((n,p)=>n+p.els.reduce((m,e)=>m+(e.t==='t'?srcOf(e).split(tok).length-1:0),0),0);
+const personalNeeds=()=>PERSONAL.filter(([,tok])=>countTok(tok));
+function persState(){const need=personalNeeds(),have=Object.keys(varsOf()).length,b=$('#persbox');if(!b)return;b.hidden=!need.length;
+  if(need.length)$('#perstxt').textContent=have?`Names, dates and places are filled in. Change them everywhere in one go: ${need.map(([l])=>l).join(', ')}.`:`The sample text still has ${pl(need.length,'detail')} to fill in: ${need.map(([l])=>l).join(', ')}.`}
+/* vals: [[token,answer]]. An empty answer puts the [bracket] back */
+function applyPersonal(vals){const v={...varsOf()};for(const[tok,a]of vals){if(a)v[tok]=a;else delete v[tok]}
+  if(Object.keys(v).length)S.set.vars=v;else delete S.set.vars;
+  let n=0;for(const p of S.pages){for(const e of p.els){if(e.t!=='t')continue;const src=srcOf(e);let t=src;for(const tok of Object.keys(v))t=t.split(tok).join(v[tok]);
+    if(PERSONAL.some(([,tok])=>src.includes(tok))){if(t!==src)e.tpl=src;else delete e.tpl}
+    if(t!==e.text){e.text=t;fitH(e);n++;mark(p)}}}
+  if(n){refit();all();commit()}else if(vals.length)commit();return n}
+function openPersonalise(){const need=personalNeeds();if(!need.length){toast('Nothing to fill in: no [brackets] are in this book.');return}
+  const d=$('#dpers'),box=$('#pers_f'),ins=[];
+  box.replaceChildren(...need.map(([label,tok,ex])=>{const i=mk('input',{type:'text',maxLength:80,placeholder:'For example: '+ex,value:varsOf()[tok]||''});i.setAttribute('aria-label',label);ins.push([tok,i]);return mk('label',{className:'stk'},mk('span',{textContent:label+'  ('+countTok(tok)+' place'+(countTok(tok)>1?'s':'')+')'}),i)}));
+  d.returnValue='no';d.onclose=()=>{if(d.returnValue!=='yes')return;const n=applyPersonal(ins.map(([t,i])=>[t,i.value.replace(/\s+/g,' ').trim().slice(0,80)]));toast(n?`Updated ${n} text box${n>1?'es':''}. Ctrl+Z undoes it.`:'Nothing changed.')};
+  d.showModal();ins[0]?.[1].focus()}
+$('#persbtn').onclick=openPersonalise;
+/* Enter in a field means "fill in my book", not the first button (Skip) */
+$('#pers_f').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const d=$('#dpers');d.returnValue='yes';d.close('yes')}});
 /* ---------- boot ---------- */
 function start(){if(H.h)clearTimeout(H.h);H.h=0;H.st=[];H.i=-1;S.cur=0;S.sel=[];V.fit=true;all();commit();check();needFonts().then(()=>{refit();H.st[H.i]={j:snap(),cur:S.cur};S.pages.forEach(p=>DIRTY.add(p));redraw();checkLater()})}
 if(FRAMED){$('#fmenu [data-f=open]').hidden=$('#fmenu [data-f=save]').hidden=true;$('#keep [data-f=save]').textContent='Download as ZIP'}
@@ -1391,8 +1851,9 @@ $$('dialog form button:not([type=button])').forEach(b=>b.addEventListener('click
   for(const[n,b]of await idb('meta','readonly',s=>s.get('fonts'))||[])await addFont(n,b,false).catch(()=>0);
   /* photos saved by v1.0 have no size or thumbnail yet */
   await pool(ph.filter(o=>!o.thumb||!o.w),4,async o=>{try{await enrich(o);keepPhoto(o);await idb('photos','readwrite',s=>s.put(o))}catch{}});
-  MINE=await idb('meta','readonly',s=>s.get('layouts'))||[];
+  MINE=await idb('meta','readonly',s=>s.get('layouts'))||[];MYT=await idb('meta','readonly',s=>s.get('themes'))||[];
   const m=await idb('meta','readonly',s=>s.get('proj2'));if(m?.pages?.length)Object.assign(S,clean(m));
+  checkNew(!!m?.pages?.length);
   const d=await idb('meta','readonly',s=>s.get('dir'));if(d?.h&&d.id===S.id){DIR={h:d.h,ok:false,have:null};try{DIR.ok=await d.h.queryPermission({mode:'readwrite'})==='granted'}catch{}}
   start();document.documentElement.dataset.ready='1'})();
 /* website version only: offline copy and install support */

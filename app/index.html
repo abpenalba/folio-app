@@ -37,12 +37,14 @@
 </header>
 <div id="fmenu" class="menu" popover>
   <button data-f="new"><i data-i="file"></i>New book</button>
+  <button data-f="starter"><i data-i="book"></i>Start from a template…</button>
   <button data-f="open"><i data-i="folder"></i>Open book folder</button>
   <button data-f="openzip"><i data-i="zip"></i>Open book ZIP</button>
   <hr>
   <button data-f="save"><i data-i="save"></i>Save to a folder</button>
   <button data-f="savezip"><i data-i="out"></i>Download book as ZIP</button>
   <hr>
+  <button data-f="whatsnew"><i data-i="wand"></i>What’s new…</button>
   <button data-f="help"><i data-i="help"></i>Help and user guide</button>
   <button data-f="keys"><i data-i="type"></i>Keyboard shortcuts</button>
 </div>
@@ -52,6 +54,8 @@
   <div class="tabs"><div class="seg" role="tablist" data-tabs="left"><button role="tab" data-tab="photos">Photos</button><button role="tab" data-tab="layouts">Layouts</button><button role="tab" data-tab="text">Text</button><button role="tab" data-tab="style">Style</button></div></div>
   <div class="pane" data-pane="photos" role="tabpanel" aria-label="Photos">
     <input id="file" type="file" accept="image/*" multiple hidden>
+    <div class="sec" id="persbox" hidden><p class="mute" id="perstxt"></p><button id="persbtn" class="q" type="button">Personalise…</button></div>
+    <div id="fillbox" class="sec" hidden><p class="mute" id="filltxt"></p><button id="fillph" class="pri" type="button"><i data-i="wand"></i>Fill photos in order</button></div>
     <div id="drop"><b>Drop your shoot here</b><span>JPEG, PNG or WebP. Photos stay on this device.</span><button class="pri" data-add>Choose photos</button><button type="button" class="hl" data-help="start">New here? Make your first book</button></div>
     <div id="lib" hidden class="col">
       <div class="row"><button data-add class="sp"><i data-i="plus"></i>Add photos</button><button id="auto" class="pri sp"><i data-i="wand"></i>Auto-fill</button></div>
@@ -70,7 +74,7 @@
     <div class="sec" id="types"></div>
     <div class="sec"><h3>Your fonts</h3><p class="mute">Load a .ttf or .otf file. It is saved with the book and embedded in the PDF.</p><div id="cfonts"></div><button id="addf"><i data-i="plus"></i>Load a font</button><input type="file" id="ffile" accept=".ttf,.otf" hidden></div>
   </div>
-  <div class="pane" data-pane="style" role="tabpanel" aria-label="Style" hidden><p class="mute">A style sets type, page color and photo treatment across the whole book. Layouts you apply afterwards use its margins.</p><div id="packs" class="col"></div></div>
+  <div class="pane" data-pane="style" role="tabpanel" aria-label="Style" hidden><p class="mute">A theme sets type, page colour and photo treatment across the whole book. Pick one for your occasion, or make your own. Layouts you apply afterwards use its margins.</p><button id="themenew" class="pri" type="button">Make your own theme</button><div id="themed" class="col" hidden></div><div id="packs" class="col"></div></div>
   <div id="keep" hidden><span>This book only exists in this browser. Clearing browser data deletes it.</span><div class="row"><button class="pri" data-f="save">Save to a folder</button><button class="q" id="keepx">Later</button></div><button type="button" class="hl" data-help="save">How saving works</button></div>
 </aside>
 
@@ -82,6 +86,7 @@
     <button class="q ic" data-tool="v" aria-label="Select" title="Select (V)"><i data-i="cursor"></i></button>
     <button class="q ic" data-tool="c" aria-label="Crop" title="Crop (C)"><i data-i="crop"></i></button>
     <button class="q ic" id="t_txt" aria-label="Add text" title="Add text (T)"><i data-i="type"></i></button>
+    <button class="q ic" id="t_shp" aria-label="Add colour box" title="Add colour box or shape"><i data-i="shape"></i></button>
     <button class="q ic" id="t_box" aria-label="Add empty photo box" title="Add photo box (B)"><i data-i="image"></i></button><hr>
     <button class="q ic" id="gd" aria-label="Guides" title="Guides (;)"><i data-i="ruler"></i></button>
     <button class="q ic" id="gr" aria-label="Grid" title="Grid (G)"><i data-i="grid"></i></button><hr>
@@ -95,33 +100,45 @@
 <aside id="right" aria-label="Inspector">
   <div class="tabs"><div class="seg" role="tablist" data-tabs="right"><button role="tab" data-tab="design">Design</button><button role="tab" data-tab="check">Press check</button></div></div>
   <div class="pane" data-pane="design" role="tabpanel" aria-label="Design">
+    <div class="sec" id="lays"><h3>Layers</h3><ul class="lay" id="lay"></ul><small class="mute">Top of the list is the front. Drag to reorder, double-click a name to rename it.</small></div>
     <div id="pgp" class="col">
       <div class="sec"><h3>Page</h3><div class="row"><input type="color" id="bg" aria-label="Page color"><span class="sp">Page color</span><button id="bgall" class="q">Use on all</button></div></div>
-      <div class="sec" id="lays"><h3>On this page</h3><ul class="lay" id="lay"></ul></div>
       <div class="sec" id="prt"><h3>Print setup</h3>
         <div class="g2"><label class="fld"><span>Bleed</span><input type="number" id="s_b" min="0" max="20" step="0.5"><span>mm&nbsp;</span></label><label class="fld"><span>Safe</span><input type="number" id="s_m" min="0" max="40" step="0.5"><span>mm&nbsp;</span></label></div>
         <small>3 mm bleed and 10 mm safe margin suit most print shops. Use your shop's numbers if they differ.</small><button type="button" class="hl" data-help="print">What bleed and safe mean</button></div>
       <div class="sec" id="spn"><h3>Binding and spine</h3>
         <div class="g2"><select id="s_bd" aria-label="Binding"><option value="glued">Glued spine</option><option value="sewn">Sewn</option><option value="flat">Layflat</option></select><label class="fld" title="How much the fold hides, across both pages. This is an estimate: ask your printer."><span>Hidden</span><input type="number" id="s_f" min="0" max="20" step="0.5"><span>mm&nbsp;</span></label></div>
         <div class="g2"><label class="fld"><span>Sheet</span><input type="number" id="s_p" min="0" max="3" step="0.01"><span>mm&nbsp;</span></label><label class="fld"><span>Board</span><input type="number" id="s_c" min="0" max="5" step="0.1"><span>mm&nbsp;</span></label></div>
+        <label class="stk"><span>Page numbers</span><select id="s_pn" aria-label="Page numbers"></select></label>
         <div id="spine"></div></div>
       <div class="sec" id="pano"><h3>Panorama</h3><p class="mute">Select a photo, then split it across slides for a seamless swipe.</p></div>
     </div>
     <div id="props" hidden class="col">
+      <p id="lkn" class="mute" hidden>This layer is locked. Unlock it in the Layers list to change it.</p>
       <div class="sec">
         <div class="row"><h3 class="sp" id="ptl"></h3><button class="q ic" data-ly="dup" aria-label="Duplicate" title="Duplicate (Ctrl+D)"><i data-i="copy"></i></button><button class="q ic danger" data-ly="del" aria-label="Delete" title="Delete"><i data-i="trash"></i></button></div>
         <div id="nums" class="g2"><label class="fld"><span>X</span><input type="number" step="0.5" id="f_x"></label><label class="fld"><span>Y</span><input type="number" step="0.5" id="f_y"></label><label class="fld"><span>W</span><input type="number" step="0.5" id="f_w"></label><label class="fld"><span>H</span><input type="number" step="0.5" id="f_h"></label><label class="fld"><span>Rotate</span><input type="number" step="1" id="f_r"><span>°&nbsp;</span></label><span class="mute" style="align-self:center">Sizes in mm</span></div>
         <div class="seg" role="group" aria-label="Align"><button data-al="l" aria-label="Align left" title="Align left"><i data-i="al"></i></button><button data-al="c" aria-label="Align center" title="Align center"><i data-i="ac"></i></button><button data-al="r" aria-label="Align right" title="Align right"><i data-i="ar"></i></button><button data-al="t" aria-label="Align top" title="Align top"><i data-i="at"></i></button><button data-al="m" aria-label="Align middle" title="Align middle"><i data-i="am"></i></button><button data-al="b" aria-label="Align bottom" title="Align bottom"><i data-i="ab"></i></button></div>
         <div class="row" id="dist"><button data-ds="x" class="sp">Space across</button><button data-ds="y" class="sp">Space down</button></div>
         <div class="seg" role="group" aria-label="Layer order"><button data-ly="back" title="Send to back (Ctrl+[)">Back</button><button data-ly="down" title="Send backward ([)">Down</button><button data-ly="up" title="Bring forward (])">Up</button><button data-ly="front" title="Bring to front (Ctrl+])">Front</button></div>
+        <label class="sl">Opacity<input type="range" id="opc" min="0" max="100" step="1"><output id="o_op"></output></label>
       </div>
+      <div class="sec" id="mstp"><h3>Master</h3><p class="mute" id="ms_info"></p><div class="col"><button id="ms_rep" class="q" type="button"></button><button id="ms_upd" class="q" type="button">Update all pages</button><div class="row"><button id="ms_det" class="q sp" type="button">Detach</button><button id="ms_del" class="q sp danger" type="button">Remove everywhere</button></div></div></div>
+      <div class="sec" id="boxp"><h3 id="bxt">Box style</h3>
+        <label class="stk" id="bx_kw"><span>Shape</span><select id="bx_k" aria-label="Shape"><option value="rect">Rectangle</option><option value="ellipse">Circle or oval</option></select></label>
+        <div id="bx_fw" class="col"><label class="stk"><span>Fill colour</span><input type="color" id="bx_fc" aria-label="Fill colour"></label><label class="sl">Fill strength<input type="range" id="bx_fa" min="0" max="100" step="1"><output id="o_fa"></output></label></div>
+        <label class="sl" id="bx_rw">Rounded corners<input type="range" id="bx_rad" min="0" max="100" step="1"><output id="o_rad"></output></label>
+        <div class="g2"><label class="fld" title="Border width. 0 means no border"><span>Border</span><input type="number" id="bx_bd" min="0" max="20" step="0.25"><span>mm&nbsp;</span></label><label class="stk"><span>Border colour</span><input type="color" id="bx_bc" aria-label="Border colour"></label></div>
+        <label class="stk"><span>Blend</span><select id="bx_bm" aria-label="Blend mode"></select></label>
+        <small>A colour box with Multiply over a photo tints it. Print PDF keeps all of this.</small></div>
       <div id="imgp" class="col">
         <div class="sec"><div class="row"><h3 class="sp">Photo</h3><span class="dpi" id="dpi"></span></div><small id="pinf"></small>
           <label class="sl">Zoom<input type="range" id="zoom" min="1" max="4" step="0.01"><output id="o_z"></output></label>
           <label class="sl">Left, right<input type="range" id="ppx" min="0" max="1" step="0.005"><output id="o_x"></output></label>
           <label class="sl">Up, down<input type="range" id="ppy" min="0" max="1" step="0.005"><output id="o_y"></output></label>
           <label class="sl">Straighten<input type="range" id="stz" min="-15" max="15" step="0.1"><output id="o_s"></output></label>
-          <div class="row"><button id="fx" class="sp" aria-label="Flip left to right"><i data-i="fliph"></i>Flip</button><button id="fy" class="sp" aria-label="Flip top to bottom"><i data-i="flipv"></i>Flip</button><button id="bw" class="sp">B/W</button></div></div>
+          <div class="row"><button id="fx" class="sp" aria-label="Flip left to right"><i data-i="fliph"></i>Flip</button><button id="fy" class="sp" aria-label="Flip top to bottom"><i data-i="flipv"></i>Flip</button><button id="bw" class="sp">B/W</button></div>
+          <div class="row"><button id="repph" class="sp" type="button"><i data-i="replace"></i>Replace photo</button></div></div>
         <div class="sec"><h3>Frame</h3><div class="seg"><button data-r="1">1:1</button><button data-r="0.8">4:5</button><button data-r="1.5">3:2</button><button data-r="1.7778">16:9</button><button data-r="o">Photo</button></div>
           <div class="row"><button id="fillp" class="sp">Fill page</button><button id="rstc" class="sp">Reset crop</button></div></div>
         <div class="sec" id="split"><h3>Split across slides</h3><div class="row"><select id="spn_n" aria-label="Number of slides"></select><button id="dosplit" class="pri">Split panorama</button></div></div>
@@ -159,6 +176,12 @@
   <canvas id="bk" tabindex="0" role="img"></canvas>
   <div class="bkc"><button class="ic" id="bk_p" aria-label="Turn back"><i data-i="left"></i></button><input type="range" id="bk_r" min="0" step="1" aria-label="Position in the book"><button class="ic" id="bk_n" aria-label="Turn the page"><i data-i="right"></i></button><span id="bk_l" role="status"></span><button id="bk_e">Edit these pages</button></div>
   <p id="bk_t" class="mute"></p></dialog>
+<dialog id="dstart" aria-labelledby="st_t"><form method="dialog"><h2 id="st_t">Start from a template</h2><p class="mute">A ready-made page order with empty photo boxes and sample text. Your imported photos are kept, and you can fill the boxes in one press or drag photos in yourself.</p><div id="st_list" class="col" role="radiogroup" aria-label="Template"></div><label class="stk"><span>Theme</span><select id="st_theme"></select></label><div class="foot"><button class="q" value="no">Cancel</button><button class="pri" value="yes">Start book</button></div></form></dialog>
+<dialog id="dpers" aria-labelledby="pers_t"><form method="dialog"><h2 id="pers_t">Personalise your book</h2><p class="mute">Type what you know. Each answer replaces its [bracket] everywhere in the book. Leave a line empty to keep the [bracket] for later.</p><div id="pers_f" class="col"></div><div class="foot"><button class="q" value="no">Skip for now</button><button class="pri" value="yes">Fill in my book</button></div></form></dialog>
+<dialog id="dmst" aria-labelledby="ms_t"><form method="dialog"><h2 id="ms_t">Repeat on other pages</h2><p class="mute" id="ms_p"></p>
+  <label class="stk"><span>Master</span><select id="ms_m"></select></label><label class="stk" id="ms_nw"><span>Name of the new master</span><input type="text" id="ms_n" maxlength="40"></label>
+  <label class="stk"><span>Put it on</span><select id="ms_w"></select></label><p class="mute" id="ms_i"></p>
+  <div class="foot"><button class="q" value="no">Cancel</button><button class="pri" value="yes">Repeat</button></div></form></dialog>
 <dialog id="dask" aria-labelledby="askt"><form method="dialog"><h2 id="askt"></h2><p id="askb"></p><div class="foot"><button class="q" value="no">Cancel</button><button class="pri" value="yes" id="asky"></button></div></form></dialog>
 <dialog id="dhelp" aria-label="Folio Help">
   <div class="htop"><button type="button" class="q ic" id="hbk" aria-label="Back" title="Back" hidden><i data-i="left"></i></button><a class="logo" href="#help" aria-label="Folio Help, all topics">Folio <span>Help</span></a>
